@@ -38,6 +38,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
   const [editing, setEditing] = useState(false);
 
   const [err, setErr] = useState<string | null>(null);
+  const [view, setView] = useState<number | null>(null);
   const load = useCallback(() => api.get<SessionDetail>(`/api/admin/sessions/${id}`).then((x) => { setS(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Failed")), [id]);
   useEffect(() => { load(); }, [load]);
 
@@ -201,12 +202,14 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
               <p className="t-small text-faint py-8 text-center">Belum ada pilihan.</p>
             ) : (
               <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-                {picks.map((p) => (
-                  <li key={p.id} className="relative aspect-[4/5] bg-line overflow-hidden group">
-                    <img src={api.img(`/api/gallery/${s.slug}/img/${p.id}?size=thumb`, s.gallery_token)} alt={p.name} className="w-full h-full object-cover" loading="lazy" />
-                    {p.extra && <span className="absolute left-1.5 bottom-1.5 bg-ink text-[#c9a84c] t-mono !text-[9px] px-1.5 py-0.5">Ekstra</span>}
-                    {p.note && <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-full bg-white text-[10px] flex items-center justify-center">✎</span>}
-                    <span className={clsx("absolute inset-x-0 bottom-0 bg-white/90 t-mono !text-[9px] px-1.5 py-1 truncate opacity-0 group-hover:opacity-100 transition-opacity")}>{p.name}</span>
+                {picks.map((p, k) => (
+                  <li key={p.id}>
+                    <button type="button" onClick={() => setView(k)} aria-label={`Lihat besar: ${p.name}`} className="relative block w-full aspect-[4/5] bg-line overflow-hidden group cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink">
+                      <img src={api.img(`/api/gallery/${s.slug}/img/${p.id}?size=thumb`, s.gallery_token)} alt={p.name} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" loading="lazy" />
+                      {p.extra && <span className="absolute left-1.5 bottom-1.5 bg-ink text-[#c9a84c] t-mono !text-[9px] px-1.5 py-0.5">Ekstra</span>}
+                      {p.note && <span className="absolute right-1.5 top-1.5 h-5 w-5 rounded-full bg-white text-[10px] flex items-center justify-center">✎</span>}
+                      <span className="absolute inset-x-0 bottom-0 bg-white/90 t-mono !text-[9px] px-1.5 py-1 truncate opacity-0 group-hover:opacity-100 transition-opacity text-left">{p.name}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -217,14 +220,61 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
             <Card title="Catatan klien">
               <ul className="flex flex-col divide-y divide-line">
                 {notes.map((p) => (
-                  <li key={p.id} className="py-3 flex gap-4"><span className="t-mono text-mute w-[160px] shrink-0 truncate">{p.name}</span><span className="t-small">{p.note}</span></li>
+                  <li key={p.id} className="py-3 flex gap-4"><button type="button" onClick={() => setView(picks.indexOf(p))} className="link t-mono text-mute w-[160px] shrink-0 truncate text-left">{p.name}</button><span className="t-small">{p.note}</span></li>
                 ))}
               </ul>
             </Card>
           )}
         </div>
       </div>
+      {view !== null && picks[view] && (
+        <PickViewer picks={picks} index={view} onIndex={setView} onClose={() => setView(null)}
+          src={(id, size) => api.img(`/api/gallery/${s.slug}/img/${id}?size=${size}`, s.gallery_token)} />
+      )}
     </>
+  );
+}
+
+type Pick = { id: string; name: string; note: string | null; extra: boolean };
+
+/** Large view of the client's picks: ← → / swipe to move, Esc or ✕ to close. Shows the thumbnail at once, the full image when loaded. */
+function PickViewer({ picks, index, onIndex, onClose, src }: { picks: Pick[]; index: number; onIndex: (k: number) => void; onClose: () => void; src: (id: string, size: "thumb" | "full") => string }) {
+  const p = picks[index], n = picks.length;
+  const [loaded, setLoaded] = useState<string | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const go = useCallback((d: number) => onIndex((index + d + n) % n), [index, n, onIndex]);
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); else if (e.key === "ArrowRight") go(1); else if (e.key === "ArrowLeft") go(-1); };
+    window.addEventListener("keydown", on);
+    const prev = document.body.style.overflow; document.body.style.overflow = "hidden";
+    return () => { window.removeEventListener("keydown", on); document.body.style.overflow = prev; };
+  }, [go, onClose]);
+  useEffect(() => { for (const d of [1, -1]) { const q = picks[(index + d + n) % n]; if (q) { const im = new Image(); im.src = src(q.id, "full"); } } }, [index, n, picks, src]);
+  const [touch, setTouch] = useState<number | null>(null);
+  return (
+    <div className="fixed inset-0 z-50 bg-[#0d0c0b] text-white flex flex-col admin-fade" role="dialog" aria-modal="true" aria-label={`Foto ${index + 1} dari ${n}`}
+      onTouchStart={(e) => setTouch(e.touches[0].clientX)} onTouchEnd={(e) => { if (touch === null) return; const dx = e.changedTouches[0].clientX - touch; setTouch(null); if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); }}>
+      <div className="h-14 shrink-0 px-4 flex items-center gap-4">
+        <span className="t-mono text-white/70">{index + 1} / {n}</span>
+        <span className="t-mono text-white truncate">{p.name}</span>
+        {p.extra && <span className="bg-[#c9a84c] text-ink t-mono !text-[10px] px-1.5 py-0.5">Ekstra</span>}
+        <span className="grow" />
+        <button type="button" onClick={() => { navigator.clipboard.writeText(p.name); toast("Nama file disalin"); }} className="t-mono text-white/70 hover:text-white">Salin nama</button>
+        <button type="button" onClick={onClose} aria-label="Tutup" className="h-10 w-10 rounded-full hover:bg-white/10 flex items-center justify-center text-[22px]">×</button>
+      </div>
+      <div className="relative flex-1 min-h-0 flex items-center justify-center px-14" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+        <img key={p.id + "t"} src={src(p.id, "thumb")} alt="" aria-hidden className="absolute max-w-[calc(100%-112px)] max-h-full object-contain blur-[2px]" style={{ opacity: loaded === p.id ? 0 : 1 }} />
+        <img key={p.id} src={src(p.id, "full")} alt={p.name} onLoad={() => setLoaded(p.id)} onError={() => setFailed(p.id)} className="relative max-w-full max-h-full object-contain select-none" style={{ opacity: loaded === p.id ? 1 : 0 }} draggable={false} />
+        {loaded !== p.id && <span className="absolute bottom-4 t-mono text-white/60">{failed === p.id ? "Foto besar gagal dimuat — coba Sinkronkan folder Drive" : "Memuat foto besar…"}</span>}
+        {n > 1 && <>
+          <button type="button" onClick={() => go(-1)} aria-label="Sebelumnya" className="absolute left-2 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-[24px]">‹</button>
+          <button type="button" onClick={() => go(1)} aria-label="Berikutnya" className="absolute right-2 top-1/2 -translate-y-1/2 h-12 w-12 rounded-full bg-white/10 hover:bg-white/20 text-[24px]">›</button>
+        </>}
+      </div>
+      <div className="shrink-0 px-4 py-3 min-h-14 flex items-center justify-center text-center">
+        {p.note ? <p className="t-small max-w-[70ch]"><span className="text-[#c9a84c]">Catatan klien:</span> {p.note}</p> : <p className="t-small text-white/40">Tanpa catatan · ← → untuk pindah, Esc untuk menutup</p>}
+      </div>
+    </div>
   );
 }
 

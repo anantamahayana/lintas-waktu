@@ -8,6 +8,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ### 2026-11-28 · NantaPakeAI
 - Galeri klien: **pratinjau album dinonaktifkan** (tombol "Pratinjau album" di bilah bawah dan di layar terima kasih tidak tampil lagi). Kodenya tetap ada; aktifkan lagi dengan `ALBUM_PREVIEW = true` di `web/src/components/gallery/ClientGallery.tsx`.
+- Admin › sesi galeri: klik foto pilihan klien (atau nama file di Catatan klien) untuk **melihatnya besar**: ← → / geser untuk pindah, Esc menutup, nomor urut, nama file (bisa disalin), tanda Ekstra, dan catatan klien di bawah foto.
 - **Manual:** tidak ada.
 
 ### 2026-11-18 · Yukti (aplikasi album 0.5.0: alur ala Adobe)
