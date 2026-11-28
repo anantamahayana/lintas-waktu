@@ -8,6 +8,9 @@ import { gapi, galleryToken, localDraft, GalleryError, type DraftOut, type Galle
 import { T, type Dict, type Lang } from "./i18n";
 import { AlbumPreview } from "./AlbumPreview";
 
+/** Album preview for clients: off for now (owner, 28 Nov 2026). Set true to bring the button and overlay back. */
+const ALBUM_PREVIEW = false;
+
 type Filter = "all" | "selected" | "maybe";
 type Stage = "loading" | "pin" | "gallery" | "confirm" | "sent" | "expired";
 type IntroPhase = "in" | "out" | "gone";
@@ -387,11 +390,11 @@ export function ClientGallery({ slug }: { slug: string }) {
         <p className="t-body max-w-[44ch]">{t.sentBody(sent.selected_count, sent.extra_count)}</p>
         <p className="t-small text-faint">{t.locked}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          {albumPhotos.length >= 2 && <button type="button" onClick={() => setAlbum(true)} className="t-mono text-ink px-6 py-3.5 rounded-full" style={{ background: GOLD }}>{t.albumBtn} →</button>}
+          {ALBUM_PREVIEW && albumPhotos.length >= 2 && <button type="button" onClick={() => setAlbum(true)} className="t-mono text-ink px-6 py-3.5 rounded-full" style={{ background: GOLD }}>{t.albumBtn} →</button>}
           <button type="button" onClick={() => { setFilter("selected"); setStage("gallery"); }} className="action">{t.viewSelection}</button>
         </div>
         <span className="absolute bottom-8">{ours ? <Logo size={22} label={studio} /> : <span className="t-wordmark">{studio}</span>}</span>
-        {album && <AlbumPreview photos={albumPhotos} clientName={data.client_name} studio={studio} t={t.album} onClose={() => setAlbum(false)} />}
+        {ALBUM_PREVIEW && album && <AlbumPreview photos={albumPhotos} clientName={data.client_name} studio={studio} t={t.album} onClose={() => setAlbum(false)} />}
       </Screen>
     );
   }
@@ -475,7 +478,7 @@ export function ClientGallery({ slug }: { slug: string }) {
             ))}
           </div>
           {/* the album appears once there are a few picks — a small reward for choosing */}
-          {count >= albumMin && (
+          {ALBUM_PREVIEW && count >= albumMin && (
             <button type="button" onClick={() => setAlbum(true)} aria-label={t.albumBtn} className="pick-pop h-11 px-4 rounded-full t-small text-ink flex items-center gap-2 shrink-0 active:scale-95 transition-transform" style={{ background: GOLD }}>
               <span aria-hidden>▤</span><span className="hidden sm:inline">{t.albumBtn}</span>
             </button>
@@ -571,7 +574,7 @@ export function ClientGallery({ slug }: { slug: string }) {
         </div>
       )}
 
-      {album && <AlbumPreview photos={albumPhotos} clientName={data.client_name} studio={studio} t={t.album} onClose={() => setAlbum(false)} />}
+      {ALBUM_PREVIEW && album && <AlbumPreview photos={albumPhotos} clientName={data.client_name} studio={studio} t={t.album} onClose={() => setAlbum(false)} />}
       {open !== null && visible[open] && (
         <Lightbox
           photos={visible}

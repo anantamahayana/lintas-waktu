@@ -6,6 +6,10 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ---
 
+### 2026-11-28 · NantaPakeAI
+- Galeri klien: **pratinjau album dinonaktifkan** (tombol "Pratinjau album" di bilah bawah dan di layar terima kasih tidak tampil lagi). Kodenya tetap ada; aktifkan lagi dengan `ALBUM_PREVIEW = true` di `web/src/components/gallery/ClientGallery.tsx`.
+- **Manual:** tidak ada.
+
 ### 2026-11-18 · Yukti (aplikasi album 0.5.0: alur ala Adobe)
 - Tata letak: Ctrl+klik (dan Shift+klik) menambah/mengurangi bingkai terpilih, juga saat menarik kotak seleksi.
 - Alat baru seperti InDesign: **A** pilih langsung (klik foto langsung mengatur foto di dalam bingkai) dan **Z** alat zoom (klik perbesar, Alt+klik perkecil, kursor kaca pembesar).
