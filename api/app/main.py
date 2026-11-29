@@ -70,6 +70,18 @@ def warn_insecure_defaults() -> None:
         log.warning("!! SECRET_KEY lebih pendek dari 32 karakter; sebaiknya diganti dengan yang lebih panjang (PIN sesi lama ikut berubah).")
 
 
+def daily_backups() -> None:
+    """The server runs for weeks between deploys: keep making the day's database copy (once a day; checked every 3 h)."""
+    import time
+
+    while True:
+        time.sleep(3 * 3600)
+        try:
+            backup.backup_db()
+        except Exception:
+            log.exception("daily backup failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # A full volume stops SQLite from starting at all: free cache space before touching the DB.
@@ -96,6 +108,7 @@ async def lifespan(app: FastAPI):
     except Exception:
         log.exception("proofs: cleanup failed")
     threading.Thread(target=resume_warming, daemon=True).start()
+    threading.Thread(target=daily_backups, daemon=True).start()
     yield
 
 
@@ -142,7 +155,7 @@ def health():
         info["database"] = f"error: {e}"
         info["status"] = "degraded"
     if settings.database_url.startswith("sqlite:///"):
-        backups = sorted((Path(settings.database_url.removeprefix("sqlite:///")).parent / "backups").glob("*.db"))
+        backups = sorted((Path(settings.database_url.removeprefix("sqlite:///")).parent / "backups").glob("*.db"), key=lambda f: f.stat().st_mtime)
         info["last_backup"] = backups[-1].name if backups else None
         if not backups:
             info["status"] = "degraded"  # the daily backup has never run

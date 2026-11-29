@@ -6,6 +6,10 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ---
 
+### 2026-11-29 · NantaPakeAI
+- API: salinan database harian di server kini dibuat setiap hari selama server menyala (sebelumnya hanya saat server dinyalakan/deploy, jadi terakhir 17 Nov), dan status server di admin memilih backup terbaru menurut waktu file, bukan nama. Peringatan "No backup on the server in the last 2 days" hilang setelah deploy.
+- **Manual:** tidak ada (API dideploy ulang lewat Actions).
+
 ### 2026-11-28 · NantaPakeAI
 - Galeri klien: **pratinjau album dinonaktifkan** (tombol "Pratinjau album" di bilah bawah dan di layar terima kasih tidak tampil lagi). Kodenya tetap ada; aktifkan lagi dengan `ALBUM_PREVIEW = true` di `web/src/components/gallery/ClientGallery.tsx`.
 - Admin › sesi galeri: klik foto pilihan klien (atau nama file di Catatan klien) untuk **melihatnya besar**: ← → / geser untuk pindah, Esc menutup, nomor urut, nama file (bisa disalin), tanda Ekstra, dan catatan klien di bawah foto.

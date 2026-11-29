@@ -43,7 +43,7 @@ def system_status():
     last = age = off_at = off_age = None
     if s.database_url.startswith("sqlite:///"):
         folder = Path(s.database_url.removeprefix("sqlite:///")).parent / "backups"
-        copies = sorted(folder.glob("*-????-??-??.db"))
+        copies = sorted(folder.glob("*-????-??-??.db"), key=lambda f: f.stat().st_mtime)  # newest last, whatever the name prefix
         if copies:
             last, age = copies[-1].name, _age(copies[-1].stat().st_mtime)
         mark = folder / ".offsite"
