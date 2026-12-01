@@ -33,7 +33,7 @@ Database: SQLite di `/srv/lintas-waktu/data`. Tanpa Alembic — `migrate()` jala
 Revalidasi: API memanggil `/api/revalidate` di Vercel dengan `REVALIDATE_SECRET`.
 
 ## Backup API (VPS)
-- Otomatis setiap hari 04.17 WITA: Actions → "Backup API (VPS)" (bisa juga Run workflow manual). Isi: database + `uploads/`, terenkripsi, disimpan 30 hari sebagai artifact di run tersebut.
+- Otomatis setiap hari 04.17 WITA: Actions → "Backup API (VPS)" (bisa juga Run workflow manual). Isi: database + `uploads/`, terenkripsi, disimpan 30 hari sebagai artifact di run tersebut. Sejak 1 Des 2026 diambil lewat HTTPS (`GET /api/admin/backup/export`, login admin dari secret `ADMIN_PASSWORD`), bukan SSH, jadi tidak bergantung pada port 22.
 - Di server juga ada salinan harian database 14 hari: `/srv/lintas-waktu/data/backups/`.
 - Memulihkan: unduh artifact → `gpg -d lw-backup-TANGGAL.tgz.gpg > b.tgz` (passphrase = nilai secret `SECRET_KEY`) → `tar -xzf b.tgz` → salin `photo_platform.db` dan `uploads/` ke `/srv/lintas-waktu/data/` di server (hentikan API dulu: `cd /srv/lintas-waktu/repo/deploy/vps && sudo docker compose stop api`, lalu `start api`).
 

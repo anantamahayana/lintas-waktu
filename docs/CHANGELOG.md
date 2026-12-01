@@ -6,6 +6,10 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ---
 
+### 2026-12-01 · NantaPakeAI
+- Backup harian ke GitHub kini diambil lewat HTTPS dari API (`GET /api/admin/backup/export`, khusus admin; `POST /api/admin/backup/offsite` menandai selesai), bukan SSH. Backup 30 Nov dan 1 Des gagal karena SSH (port 22) ke VPS timeout; situs dan data tidak terpengaruh.
+- **Manual:** port 22 VPS perlu dibuka lagi supaya "Deploy API ke VPS" (yang masih memakai SSH) bisa memasang perubahan ini.
+
 ### 2026-11-29 · NantaPakeAI
 - API: salinan database harian di server kini dibuat setiap hari selama server menyala (sebelumnya hanya saat server dinyalakan/deploy, jadi terakhir 17 Nov), dan status server di admin memilih backup terbaru menurut waktu file, bukan nama. Peringatan "No backup on the server in the last 2 days" hilang setelah deploy.
 - **Manual:** tidak ada (API dideploy ulang lewat Actions).

@@ -1,9 +1,13 @@
 """Server status for the admin dashboard: backups (on the server and off it), disk, database."""
 import shutil
+import sqlite3
+import tarfile
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import text
 
@@ -67,3 +71,44 @@ def system_status():
         pass
     return SystemStatus(database=database, last_backup=last, backup_age_days=age, offsite_at=off_at, offsite_age_days=off_age,
                         disk_free_mb=free, disk_total_mb=total, warnings=warnings)
+
+
+def _db_path() -> Path | None:
+    url = get_settings().database_url
+    return Path(url.removeprefix("sqlite:///")) if url.startswith("sqlite:///") else None
+
+
+@router.get("/backup/export")
+def backup_export(background: BackgroundTasks):
+    """A consistent snapshot of the database plus uploads (logo, proofs) as .tar.gz, for the off-server
+    backup in GitHub Actions. Read-only for the live data; the temporary file is removed after sending."""
+    db = _db_path()
+    if not db or not db.exists():
+        raise HTTPException(404, "No SQLite database to export")
+    tmp = Path(tempfile.mkdtemp(prefix="lw-export-"))
+    snap = tmp / "photo_platform.db"
+    src = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+    dst = sqlite3.connect(snap)
+    try:
+        src.backup(dst)  # online backup API: safe while the app keeps writing
+    finally:
+        dst.close(); src.close()
+    out = tmp / "backup.tgz"
+    uploads = Path(get_settings().upload_dir)
+    with tarfile.open(out, "w:gz") as tar:
+        tar.add(snap, arcname="photo_platform.db")
+        if uploads.exists():
+            tar.add(uploads, arcname="uploads")
+    background.add_task(shutil.rmtree, tmp, True)
+    return FileResponse(out, media_type="application/gzip", filename="lw-backup.tgz")
+
+
+@router.post("/backup/offsite", status_code=204)
+def backup_offsite_done():
+    """Called by the backup workflow once the encrypted copy is stored in GitHub: the dashboard shows its age."""
+    db = _db_path()
+    if not db:
+        return
+    folder = db.parent / "backups"
+    folder.mkdir(exist_ok=True)
+    (folder / ".offsite").touch()

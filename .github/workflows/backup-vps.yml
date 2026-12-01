@@ -11,19 +11,17 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     env:
-      HOST: 103.217.144.86
-      SSHPASS: ${{ secrets.VPS_PASSWORD }}
+      API: https://api.lintaswaktuvisual.com
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
       PASS: ${{ secrets.SECRET_KEY }}
     steps:
-      - name: Ambil dari VPS
+      # Lewat HTTPS (login admin), bukan SSH: tetap jalan walau port 22 VPS tertutup.
+      - name: Ambil dari API
         run: |
-          sudo apt-get install -y -qq sshpass >/dev/null
-          O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
-          printf '%s\n' "$SSHPASS" | sshpass -e ssh $O lw@$HOST 'read -r P; printf "%s\n" "$P" | sudo -S -p "" bash -c "
-            set -e; D=/srv/lintas-waktu/data; T=\$(mktemp -d)
-            sqlite3 \$D/photo_platform.db \".backup \$T/photo_platform.db\"
-            tar -cz -C \$T photo_platform.db -C \$D uploads; rm -rf \$T
-          "' > backup.tgz
+          TOKEN=$(jq -n --arg p "$ADMIN_PASSWORD" '{password:$p}' | curl -fsS --max-time 30 -H 'content-type: application/json' -d @- "$API/api/admin/login" | jq -r .access_token)
+          [ -n "$TOKEN" ] && [ "$TOKEN" != null ] || { echo "::error::Login admin gagal (cek secret ADMIN_PASSWORD)"; exit 1; }
+          echo "::add-mask::$TOKEN"; echo "TOKEN=$TOKEN" >> "$GITHUB_ENV"
+          curl -fsS --max-time 600 -H "authorization: Bearer $TOKEN" "$API/api/admin/backup/export" -o backup.tgz
           tar -tzf backup.tgz | head -3
           ls -lh backup.tgz
       - name: Enkripsi
@@ -38,5 +36,4 @@ jobs:
           if-no-files-found: error
       - name: Tandai di server (untuk dashboard admin)
         run: |
-          O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
-          printf '%s\n' "$SSHPASS" | sshpass -e ssh $O lw@$HOST 'read -r P; printf "%s\n" "$P" | sudo -S -p "" touch /srv/lintas-waktu/data/backups/.offsite'
+          curl -fsS --max-time 30 -X POST -H "authorization: Bearer $TOKEN" "$API/api/admin/backup/offsite"
