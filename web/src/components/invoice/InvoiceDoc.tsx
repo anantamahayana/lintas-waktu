@@ -34,6 +34,13 @@ export function InvoiceDoc({ doc, business, className }: { doc: Doc; business: B
 
   return (
     <article className={clsx("invoice-doc relative bg-white text-ink w-full max-w-[820px] mx-auto px-8 py-10 sm:px-14 sm:py-16 border border-line", className)}>
+      {doc.status === "paid" && (
+        <div aria-hidden className="pointer-events-none select-none absolute inset-0 overflow-hidden flex items-center justify-center [print-color-adjust:exact]">
+          <span className="-rotate-[24deg] border-[6px] border-[#5f7a4a] text-[#5f7a4a] opacity-[0.13] px-10 py-2 text-[96px] sm:text-[150px] leading-none font-medium tracking-[0.12em] uppercase">
+            {s.stampPaid}
+          </span>
+        </div>
+      )}
       {stamp && (
         <span className={clsx("absolute right-8 top-8 sm:right-14 sm:top-14 t-mono px-3 py-1.5 border", doc.status === "paid" ? "border-[#5f7a4a] text-[#5f7a4a]" : doc.status === "void" ? "border-error text-error" : "border-line text-mute")}>
           {stamp}

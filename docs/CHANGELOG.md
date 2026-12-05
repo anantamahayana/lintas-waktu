@@ -6,6 +6,9 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ---
 
+## 2026-12-05 · NantaPakeAI
+- Invoice: invoice yang sudah lunas memakai watermark besar miring "LUNAS" ("PAID" untuk invoice EN), juga saat dicetak.
+
 ### 2026-12-01 · NantaPakeAI
 - Backup harian ke GitHub kini diambil lewat HTTPS dari API (`GET /api/admin/backup/export`, khusus admin; `POST /api/admin/backup/offsite` menandai selesai), bukan SSH. Backup 30 Nov dan 1 Des gagal karena SSH (port 22) ke VPS timeout; situs dan data tidak terpengaruh.
 - **Manual:** port 22 VPS perlu dibuka lagi supaya "Deploy API ke VPS" (yang masih memakai SSH) bisa memasang perubahan ini.
