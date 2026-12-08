@@ -11,7 +11,7 @@ import { mmToPx, spreadPx, type Preset } from "../lib/print";
 import type { Status } from "../lib/projects";
 import { useLaidPages } from "./Editor";
 import { MiniSheet } from "./Overview";
-import { Btn, NumField, Row, StatusBar, type Module } from "./Shell";
+import { Btn, NumField, Row, Seg, StatusBar, type Module } from "./Shell";
 
 type Out = "proof" | "jpeg" | "pdf";
 type Props = { photos: Photo[]; design: Design; preset: Preset; setPreset: (p: Preset) => void; custom: Tpl[]; onGo: (m: Module) => void; onDone: (status?: Status) => void };
@@ -38,6 +38,7 @@ export function Ekspor({ photos, design, preset, setPreset, custom, onGo, onDone
   const [done, setDone] = useState(0);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [toProof, setToProof] = useState(true);
+  const [perPage, setPerPage] = useState(false);
   const px = spreadPx(preset), cm = coverMm(preset);
   const total = spreads.length + (withCover && out !== "proof" ? 1 : 0);
   const sizeMb = out === "proof" ? Math.max(1, Math.round(spreads.length * 0.6)) : Math.round((px.w * px.h * 3 * (spreads.length + (withCover ? 1 : 0))) / 1048576 / 9);
@@ -53,9 +54,9 @@ export function Ekspor({ photos, design, preset, setPreset, custom, onGo, onDone
         setMsg({ ok: true, text: where === "folder" ? `${n} file tersimpan di folder yang dipilih.` : where === "zip" ? `${n} file disimpan dalam satu file .zip. Ekstrak dulu sebelum dikirim ke percetakan.` : `${n} file diunduh ke folder Unduhan.` });
         onDone();
       } else {
-        const pdf = out === "pdf" ? await printPdf(cover, spreads, byId, design.place, preset, setDone) : await proofPdf(cover, spreads, byId, design.place, preset, setDone);
-        await saveFile(pdf, `${name} - ${out === "pdf" ? "cetak" : "pratinjau"}.pdf`);
-        setMsg({ ok: true, text: `${out === "pdf" ? "PDF cetak" : "PDF proof"} siap (${(pdf.size / 1048576).toFixed(1)} MB).${out === "proof" ? " Kirim ke klien; nomor halaman tertulis di bawah tiap spread." : ""}` });
+        const pdf = out === "pdf" ? await printPdf(cover, spreads, byId, design.place, preset, setDone, perPage) : await proofPdf(cover, spreads, byId, design.place, preset, setDone, perPage);
+        await saveFile(pdf, `${name} - ${out === "pdf" ? "cetak" : "pratinjau"}${perPage ? " per halaman" : ""}.pdf`);
+        setMsg({ ok: true, text: `${out === "pdf" ? "PDF cetak" : "PDF proof"} siap (${(pdf.size / 1048576).toFixed(1)} MB).${out === "proof" ? ` Kirim ke klien; nomor halaman tertulis di bawah tiap ${perPage ? "halaman" : "spread"}.` : ""}` });
         onDone(out === "proof" && toProof ? "proof" : undefined);
       }
     } catch (e) {
@@ -94,7 +95,8 @@ export function Ekspor({ photos, design, preset, setPreset, custom, onGo, onDone
           <div className="xform">
             {out === "proof" ? (
               <>
-                <Row label="Isi"><span>{withCover ? "Sampul + " : ""}{spreads.length} spread · {spreads.length * 2} halaman, nomor halaman di bawah tiap spread</span></Row>
+                <Row label="Isi"><span>{withCover ? "Sampul + " : ""}{spreads.length} spread · {spreads.length * 2} halaman, nomor halaman di bawah tiap {perPage ? "halaman" : "spread"}</span></Row>
+                <Row label="Susunan PDF"><Seg items={[{ v: "spread", label: "Per spread" }, { v: "page", label: "Per halaman" }]} value={perPage ? "page" : "spread"} onChange={(v) => setPerPage(v === "page")} /></Row>
                 <Row label="Resolusi"><span>Layar &amp; HP (kecil, cepat dibuka)</span></Row>
                 <Row label="Nama file"><div className="row-ctl h"><input type="text" value={preset.pattern} onChange={(e) => setPreset({ ...preset, pattern: e.target.value })} style={{ flex: 1 }} /><span className="caption">- pratinjau.pdf</span></div></Row>
                 <Row label="Setelah ekspor"><label className="ck"><input type="checkbox" checked={toProof} onChange={(e) => setToProof(e.target.checked)} />Ubah tahap proyek ke “Proof ke klien”</label></Row>
@@ -104,8 +106,9 @@ export function Ekspor({ photos, design, preset, setPreset, custom, onGo, onDone
               <>
                 <Row label="Nama file"><div className="row-ctl h"><input type="text" value={preset.pattern} onChange={(e) => setPreset({ ...preset, pattern: e.target.value })} style={{ flex: 1 }} /></div></Row>
                 <Row label="Contoh"><span className="caption">{out === "jpeg" ? `${spreadFileName(preset, 0)}${withCover ? ` · ${coverFileName(preset)}` : ""}` : `${name} - cetak.pdf`}</span></Row>
+                {out === "pdf" && <Row label="Susunan PDF"><Seg items={[{ v: "spread", label: "Per spread" }, { v: "page", label: "Per halaman" }]} value={perPage ? "page" : "spread"} onChange={(v) => setPerPage(v === "page")} /></Row>}
                 <Row label="Resolusi"><div className="row-ctl h"><NumField value={preset.dpi} min={72} max={600} step={50} unit="dpi" width={120} onChange={(v) => setPreset({ ...preset, dpi: v })} /><span className="caption">{px.w.toLocaleString("id-ID")} × {px.h.toLocaleString("id-ID")} px per spread</span></div></Row>
-                <Row label="Bleed"><span>{preset.bleedMm} mm di setiap tepi, sudah termasuk</span></Row>
+                <Row label="Bleed"><span>{preset.bleedMm} mm di setiap tepi{out === "pdf" && perPage ? " tiap halaman" : ""}, sudah termasuk</span></Row>
                 {withCover && <Row label="Sampul"><span>{Math.round(mmToPx(cm.w, preset.dpi)).toLocaleString("id-ID")} × {Math.round(mmToPx(cm.h, preset.dpi)).toLocaleString("id-ID")} px</span></Row>}
                 <Row label="Warna"><span>sRGB · JPEG kualitas tinggi</span></Row>
               </>
@@ -133,7 +136,7 @@ export function Ekspor({ photos, design, preset, setPreset, custom, onGo, onDone
             {texts > 0 && check(true, "Teks ikut tercetak", `${texts} kotak teks digambar ke dalam file; percetakan tidak perlu font.`)}
             <span className="grow" />
             <div className="sum">
-              <div><span>Keluaran</span>{out === "jpeg" ? `${total} file JPEG` : `1 file PDF · ${spreads.length * 2 + (withCover ? 1 : 0)} halaman`}</div>
+              <div><span>Keluaran</span>{out === "jpeg" ? `${total} file JPEG` : `1 file PDF · ${(perPage ? spreads.length * 2 : spreads.length) + (withCover ? 1 : 0)} halaman PDF`}</div>
               <div><span>Perkiraan ukuran</span>±{sizeMb} MB</div>
               <div><span>Spread</span>{spreads.length}</div>
             </div>

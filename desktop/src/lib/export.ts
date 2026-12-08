@@ -84,6 +84,20 @@ export async function renderSpread(spread: Spread, byId: Map<string, Photo>, pla
   return new Blob([bytes], { type: "image/jpeg" });
 }
 
+/**
+ * Cut a drawn spread into its two pages. Each page keeps `edgeMm` on every side; at the fold that strip
+ * comes from the facing page, so a photo crossing the fold continues into the bleed.
+ */
+export function splitSpread(sheet: OffscreenCanvas, p: Preset, dpi: number, edgeMm: number): OffscreenCanvas[] {
+  const b = mmToPx(p.bleedMm, dpi), pw = mmToPx(p.pageWmm, dpi), e = mmToPx(edgeMm, dpi);
+  return [b, b + pw].map((x0) => {
+    const sx = Math.round(x0 - e), sw = Math.round(x0 + pw + e) - sx, sy = Math.round(b - e), sh = Math.round(b + mmToPx(p.pageHmm, dpi) + e) - sy;
+    const c = new OffscreenCanvas(sw, sh);
+    c.getContext("2d")!.drawImage(sheet, sx, sy, sw, sh, 0, 0, sw, sh);
+    return c;
+  });
+}
+
 /** Trim off the bleed (and board wrap) and add a label band underneath, for proofs. */
 async function proofPage(sheet: OffscreenCanvas, edgeMm: number, dpi: number, label: string): Promise<Uint8Array> {
   const e = Math.round(mmToPx(edgeMm, dpi)), w = sheet.width - 2 * e, h = sheet.height - 2 * e, band = Math.round(h * 0.07);
@@ -102,7 +116,7 @@ async function proofPage(sheet: OffscreenCanvas, edgeMm: number, dpi: number, la
 
 /** A light PDF for the client to check on a phone: cover first, then every spread, labelled with page numbers. */
 export async function proofPdf(
-  cover: Cover | null, spreads: Spread[], byId: Map<string, Photo>, place: Record<string, Placement>, p: Preset, onProgress: (done: number) => void,
+  cover: Cover | null, spreads: Spread[], byId: Map<string, Photo>, place: Record<string, Placement>, p: Preset, onProgress: (done: number) => void, perPage = false,
 ): Promise<Blob> {
   const dpi = Math.max(40, Math.min(110, 2400 / ((2 * p.pageWmm) / 25.4))); // about 2,400 px across a spread
   const pages: Uint8Array[] = [];
@@ -110,7 +124,11 @@ export async function proofPdf(
     pages.push(await proofPage(await drawCover(cover, byId, p, dpi, fromFile), p.bleedMm + p.wrapMm, dpi, "Sampul · belakang | depan"));
   }
   for (let i = 0; i < spreads.length; i++) {
-    pages.push(await proofPage(await drawSpread(spreads[i], byId, place, p, dpi, fromFile), p.bleedMm, dpi, `Halaman ${i * 2 + 1}–${i * 2 + 2}`));
+    const sheet = await drawSpread(spreads[i], byId, place, p, dpi, fromFile);
+    if (perPage) {
+      const [l, r] = splitSpread(sheet, p, dpi, 0);
+      pages.push(await proofPage(l, 0, dpi, `Halaman ${i * 2 + 1}`), await proofPage(r, 0, dpi, `Halaman ${i * 2 + 2}`));
+    } else pages.push(await proofPage(sheet, p.bleedMm, dpi, `Halaman ${i * 2 + 1}–${i * 2 + 2}`));
     onProgress(i + 1);
   }
   return pdfFromJpegs(pages);
@@ -155,7 +173,7 @@ export async function proofImages(
  * each page at its real size in millimetres, ready for a printer that asks for a PDF.
  */
 export async function printPdf(
-  cover: Cover | null, spreads: Spread[], byId: Map<string, Photo>, place: Record<string, Placement>, p: Preset, onProgress: (done: number) => void,
+  cover: Cover | null, spreads: Spread[], byId: Map<string, Photo>, place: Record<string, Placement>, p: Preset, onProgress: (done: number) => void, perPage = false,
 ): Promise<Blob> {
   const pt = (mm: number) => (mm / 25.4) * 72;
   const pages: Uint8Array[] = [], widths: number[] = [];
@@ -164,8 +182,17 @@ export async function printPdf(
     widths.push(pt(2 * p.pageWmm + p.spineMm + 2 * (p.bleedMm + p.wrapMm)));
   }
   for (let i = 0; i < spreads.length; i++) {
-    pages.push(new Uint8Array(await (await renderSpread(spreads[i], byId, place, p)).arrayBuffer()));
-    widths.push(pt(spreadMm(p).w));
+    if (perPage) {
+      // One PDF page per album page, each with bleed on all four sides.
+      const sheet = await drawSpread(spreads[i], byId, place, p, p.dpi, fromFile);
+      for (const pg of splitSpread(sheet, p, p.dpi, p.bleedMm)) {
+        pages.push(new Uint8Array(await (await pg.convertToBlob({ type: "image/jpeg", quality: 0.95 })).arrayBuffer()));
+        widths.push(pt(p.pageWmm + 2 * p.bleedMm));
+      }
+    } else {
+      pages.push(new Uint8Array(await (await renderSpread(spreads[i], byId, place, p)).arrayBuffer()));
+      widths.push(pt(spreadMm(p).w));
+    }
     onProgress(i + 1);
   }
   return pdfFromJpegs(pages, widths);

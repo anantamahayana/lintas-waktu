@@ -6,6 +6,9 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ---
 
+## 2026-12-08 · NantaPakeAI
+- Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
+
 ## 2026-12-05 · NantaPakeAI
 - Invoice: invoice yang sudah lunas memakai watermark besar miring "LUNAS" ("PAID" untuk invoice EN), juga saat dicetak.
 
