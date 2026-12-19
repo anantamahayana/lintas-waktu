@@ -47,7 +47,7 @@ Tujuannya: siapa pun (dan Claude siapa pun) bisa tahu apa yang berubah hanya dar
 - Sebelum commit: tes API (`cd api && python -m pytest -q`) dan `cd web && npx tsc --noEmit && npm run lint` harus bersih; kalau mengubah `desktop/`, juga `cd desktop && npm test && npx tsc --noEmit`.
 - Tanya dulu sebelum perubahan besar. Kalau diminta "jangan lakukan apa-apa", cukup jawab.
 - Jangan menulis rahasia (password, key, token, PIN) di repo atau chat.
-- Desain: kode di `web/` adalah acuan (lihat `docs/BRAND.md`); Figma sudah usang. Animasi elegan tapi ringan.
+- Desain: kode di `web/` adalah acuan (lihat `docs/BRAND.md`); Figma lama sudah usang. Admin punya tampilan netral sendiri (lihat `docs/CONTEXT.md` → Keputusan). Animasi elegan tapi ringan.
 - **Performa dulu, hiasan kemudian** (pengunjung banyak memakai HP biasa):
   - Tanpa library baru untuk efek visual. CSS dulu; JS hanya untuk pulau kecil (`"use client"` sekecil mungkin, ±2 KB per fitur).
   - Animasi hanya `transform` dan `opacity`. Jangan menganimasikan `filter`/blur, bayangan, atau ukuran/posisi layout.

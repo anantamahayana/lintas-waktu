@@ -6,6 +6,9 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 
 ---
 
+## 2026-12-19 · NantaPakeAI
+- Admin, tahap 1 tampilan baru: sidebar dengan ikon dan kelompok menu, topbar dengan lokasi halaman, menu laci di HP; tombol, kartu, label status, kotak isian, dialog, dan toast bergaya netral (Inter, aksen biru-ungu). Halaman lama langsung ikut; tata letak per halaman menyusul. Pratinjau invoice tetap bergaya brand.
+
 ## 2026-12-08 · NantaPakeAI
 - Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
 
