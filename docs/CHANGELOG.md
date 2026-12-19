@@ -13,6 +13,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 - Admin › Invoice: kartu angka bulan ini (ditagih, diterima, belum dibayar, lewat jatuh tempo; rupiah saja), tab saring termasuk Batal dan Penawaran, tabel dalam kartu dengan kolom Terbit/Jatuh tempo.
 - Admin › Klien: daftar dengan inisial, tab Belum lunas, label sisa tagihan; detail klien dengan kartu profil, angka (sudah dibayar, sisa, galeri & proof, acara berikutnya), riwayat berlabel status Indonesia, kartu Kontak dan Pembayaran.
 - Admin › Aktivitas dikelompokkan per hari dengan tab (Galeri, Invoice, Proof album, Pesan) dan ikon berwarna; halaman Login baru; kotak isian tidak lagi memakai dua garis fokus.
+- Admin › Detail invoice: status di samping nomor, kartu Pembayaran dengan bilah progres dan tombol Terima pembayaran, kartu Status (dikirim, link klien, kode verifikasi, sesi galeri) dan Riwayat di kanan; isi dokumen + pratinjau di bawah.
 
 ## 2026-12-08 · NantaPakeAI
 - Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
