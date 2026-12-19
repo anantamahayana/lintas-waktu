@@ -130,7 +130,7 @@ def create_inquiry(body: InquiryCreate, request: Request, db: DbSession = Depend
     db.add(i)
     from .activity import record
 
-    record(db, "inquiry", f"New inquiry from {i.name}", "/admin/inquiries")
+    record(db, "inquiry", f"Pesan baru dari {i.name}", "/admin/inquiries")
     db.commit()
     return {"ok": True, "id": i.id}
 

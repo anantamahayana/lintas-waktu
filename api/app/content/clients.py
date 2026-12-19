@@ -124,7 +124,7 @@ def _build(db: DbSession, members, detail: bool):
         was += [k[2:] for k in keys if k.startswith("w:")]
         emails += [k[2:] for k in keys if k.startswith("e:")]
         if kind == "session":
-            items.append(Item(type=kind, id=o.id, title=f"Gallery · {o.photo_limit} photos", status=o.status.value, at=_ts(o.created_at), link=f"/admin/sessions/{o.id}"))
+            items.append(Item(type=kind, id=o.id, title=f"Galeri · {o.photo_limit} foto", status=o.status.value, at=_ts(o.created_at), link=f"/admin/sessions/{o.id}"))
         elif kind == "invoice":
             t = totals(o)
             if o.status.value == "sent" and o.kind == "invoice" and o.currency == "IDR":
@@ -138,9 +138,9 @@ def _build(db: DbSession, members, detail: bool):
         elif kind == "booking":
             items.append(Item(type=kind, id=o.id, title=f"{o.title} · {o.start_date:%d %b %Y}", status=o.status.value, at=_ts(o.start_date), link="/admin/calendar"))
         elif kind == "proof":
-            items.append(Item(type=kind, id=o.id, title=f"Album proof v{o.version}", status=o.status, at=_ts(o.updated_at or o.created_at), link="/admin/activity"))
+            items.append(Item(type=kind, id=o.id, title=f"Proof album v{o.version}", status=o.status, at=_ts(o.updated_at or o.created_at), link="/admin/activity"))
         elif kind == "inquiry":
-            items.append(Item(type=kind, id=o.id, title=f"Inquiry · {o.kind}" + (f" · {o.date}" if o.date else ""), status=o.status.value if hasattr(o.status, "value") else str(o.status), at=_ts(o.created_at), link="/admin/inquiries"))
+            items.append(Item(type=kind, id=o.id, title=f"Pesan · {o.kind}" + (f" · {o.date}" if o.date else ""), status=o.status.value if hasattr(o.status, "value") else str(o.status), at=_ts(o.created_at), link="/admin/inquiries"))
     items.sort(key=lambda x: x.at, reverse=True)
     counts: dict[str, int] = {}
     for it in items:

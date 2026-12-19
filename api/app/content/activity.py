@@ -1,6 +1,7 @@
 """Client activity for the admin bell: galleries opened and submitted, proofs opened / noted / approved,
 invoices and receipts opened, new inquiries. Recorded quietly — a failure here never blocks the client."""
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, Query
@@ -58,6 +59,27 @@ class ActivityList(BaseModel):
     items: list[ActivityOut]
 
 
+# Titles recorded before 19 Dec 2026 were English; the admin is Indonesian, so old rows are reworded when read.
+_OLD = [
+    (re.compile(r" is back in their gallery$"), " kembali membuka galeri"),
+    (re.compile(r" opened their gallery$"), " membuka galeri"),
+    (re.compile(r" sent their selection · (\d+) photos$"), r" mengirim pilihan · \1 foto"),
+    (re.compile(r" opened quotation "), " membuka penawaran "),
+    (re.compile(r" opened invoice "), " membuka invoice "),
+    (re.compile(r" opened receipt "), " membuka kuitansi "),
+    (re.compile(r" opened the album proof \(v"), " membuka proof album (v"),
+    (re.compile(r" left a note on the album proof: "), " menulis catatan di proof album: "),
+    (re.compile(r" approved the album \(v"), " menyetujui album (v"),
+    (re.compile(r"^New inquiry from "), "Pesan baru dari "),
+]
+
+
+def _indonesian(title: str) -> str:
+    for rx, to in _OLD:
+        title = rx.sub(to, title, count=1)
+    return title
+
+
 router = APIRouter(prefix="/api/admin", tags=["activity"], dependencies=[Depends(require_admin)])
 
 
@@ -65,7 +87,7 @@ router = APIRouter(prefix="/api/admin", tags=["activity"], dependencies=[Depends
 def list_activity(limit: int = Query(60, ge=1, le=300), db: DbSession = Depends(get_db)):
     rows = db.query(Activity).order_by(Activity.at.desc(), Activity.id.desc()).limit(limit).all()
     unread = db.query(Activity).filter(Activity.read.is_(False)).count()
-    return ActivityList(unread=unread, items=[ActivityOut(id=r.id, at=r.at, kind=r.kind, title=r.title, link=r.link, read=r.read) for r in rows])
+    return ActivityList(unread=unread, items=[ActivityOut(id=r.id, at=r.at, kind=r.kind, title=_indonesian(r.title), link=r.link, read=r.read) for r in rows])
 
 
 @router.post("/activity/read", status_code=204)

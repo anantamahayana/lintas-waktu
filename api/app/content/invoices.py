@@ -630,7 +630,7 @@ def public_invoice(token: str, db: DbSession = Depends(get_db)):
         raise HTTPException(404, "Invoice not found")
     from .activity import record
 
-    record(db, "invoice_open", f"{inv.client_name} opened {'quotation' if inv.kind == 'quote' else 'invoice'} {inv.number}", f"/admin/invoices/{inv.id}", key=inv.id, every_hours=6)
+    record(db, "invoice_open", f"{inv.client_name} membuka {'penawaran' if inv.kind == 'quote' else 'invoice'} {inv.number}", f"/admin/invoices/{inv.id}", key=inv.id, every_hours=6)
     db.commit()
     biz = get_business(db).model_dump()
     biz.pop("prefix", None)
@@ -675,7 +675,7 @@ def public_receipt(token: str, db: DbSession = Depends(get_db)):
         raise HTTPException(404, "Receipt not found")
     from .activity import record
 
-    record(db, "receipt_open", f"{inv.client_name} opened receipt {p.receipt_no}", f"/admin/invoices/{inv.id}", key=p.receipt_no, every_hours=24)
+    record(db, "receipt_open", f"{inv.client_name} membuka kuitansi {p.receipt_no}", f"/admin/invoices/{inv.id}", key=p.receipt_no, every_hours=24)
     db.commit()
     upto = [x for x in payments_of(db, inv) if (x.paid_on, x.id) <= (p.paid_on, p.id)]
     total = totals(inv).total

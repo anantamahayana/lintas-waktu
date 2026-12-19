@@ -192,7 +192,7 @@ def get_gallery(slug: str, background: BackgroundTasks, db: DbSession = Depends(
         now = utcnow()
         from ..content.activity import record
 
-        record(db, "gallery_open", f"{s.client_name} opened their gallery" if not s.first_opened_at else f"{s.client_name} is back in their gallery",
+        record(db, "gallery_open", f"{s.client_name} membuka galeri" if not s.first_opened_at else f"{s.client_name} kembali membuka galeri",
                f"/admin/sessions/{s.id}", key=s.id, every_hours=6)
         s.first_opened_at = s.first_opened_at or now
         s.last_seen_at = now
@@ -329,7 +329,7 @@ def submit(slug: str, body: SubmitRequest, background: BackgroundTasks, db: DbSe
     s.submitted_at = utcnow()
     from ..content.activity import record
 
-    record(db, "gallery_submit", f"{s.client_name} sent their selection · {len(ids)} photos", f"/admin/sessions/{s.id}", key=s.id)
+    record(db, "gallery_submit", f"{s.client_name} mengirim pilihan · {len(ids)} foto", f"/admin/sessions/{s.id}", key=s.id)
     s.draft_ids = s.draft_notes = s.draft_maybe = None
     s.draft_version = (s.draft_version or 0) + 1
     db.commit()

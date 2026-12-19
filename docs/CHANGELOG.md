@@ -20,6 +20,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 - Admin › halaman form (Sesi baru, Invoice baru, Proyek baru/ubah, Teks situs, Pengaturan, Foto situs): tautan kembali "← …" yang seragam, keterangan halaman, tab Teks situs bergaya baru dan menempel di bawah topbar, teks Inggris yang tersisa diterjemahkan.
 - Admin › Foto situs: kotak foto bersudut membulat, tempat kosong bertulisan "+ Pilih foto", tombol "Atur potongan"/"Kosongkan", dialog pilih foto dan editor komposisi bergaya baru.
 - Admin › **Beranda baru** di `/admin`: sapaan + tanggal, kartu angka (sesi aktif, menunggu klien, belum dibayar, diterima bulan ini), **Perlu tindakan** (invoice jatuh tempo/lewat tempo dengan tombol Ingatkan via WhatsApp, klien yang baru selesai memilih, pesan baru, galeri mau berakhir), sesi galeri terbaru, agenda 2 minggu, invoice belum lunas, status server. Daftar sesi galeri pindah ke `/admin/sessions` (menu Sesi galeri).
+- API: judul Aktivitas dan riwayat klien kini berbahasa Indonesia ("… mengirim pilihan · 48 foto", "… membuka invoice …", "Pesan baru dari …"); judul lama yang tersimpan dalam bahasa Inggris diubah saat dibaca.
 
 ## 2026-12-08 · NantaPakeAI
 - Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
