@@ -41,7 +41,7 @@ export function FrameEditor({ src, title, value, previews, allowWhole, onSave, o
   }
 
   return (
-    <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-3 sm:p-4 admin-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className="fixed inset-0 z-50 bg-[#18181b]/40 flex items-end sm:items-center justify-center p-3 sm:p-4 admin-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" className="admin-pop w-full max-w-[1100px] max-h-[94vh] overflow-y-auto bg-white border border-line flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b border-line">
           <div className="flex flex-col"><span className="t-mono text-mute">Komposisi</span><span className="font-serif text-[22px] leading-tight">{title}</span></div>
@@ -100,8 +100,8 @@ export function FrameEditor({ src, title, value, previews, allowWhole, onSave, o
 
             <div className="flex flex-wrap gap-2 pt-2 border-t border-line">
               <button type="button" onClick={() => setF(FRAME0)} className="link t-mono text-mute mr-auto self-center">Kembali ke tengah</button>
-              <button type="button" onClick={onClose} className="t-mono px-4 py-2.5 border border-line">Batal</button>
-              <button type="button" disabled={busy} onClick={save} className="t-mono px-4 py-2.5 bg-ink text-white disabled:opacity-40">{busy ? "Menyimpan…" : "Simpan komposisi"}</button>
+              <button type="button" onClick={onClose} className="rounded-lg px-3.5 py-2 text-[13px] font-semibold border border-line bg-white hover:bg-[#f4f4f5]">Batal</button>
+              <button type="button" disabled={busy} onClick={save} className="rounded-lg px-3.5 py-2 text-[13px] font-semibold bg-accent text-white hover:bg-accent-hover disabled:opacity-40">{busy ? "Menyimpan…" : "Simpan komposisi"}</button>
             </div>
           </div>
         </div>

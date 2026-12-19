@@ -74,7 +74,7 @@ export default function SiteImagesPage() {
 
   return (
     <>
-      <PageHeader title="Foto situs" actions={data?.folder_id ? <Btn onClick={sync}>Sinkronkan folder</Btn> : undefined} />
+      <PageHeader title="Foto situs" sub="Pilih foto untuk setiap tempat di situs publik dan atur potongannya" actions={data?.folder_id ? <Btn onClick={sync}>Sinkronkan folder</Btn> : undefined} />
 
       {err ? <LoadError error={err} retry={() => { setErr(null); load(); }} /> : !data ? <SkeletonCards n={4} /> : (
         <div className="flex flex-col gap-6">
@@ -85,7 +85,7 @@ export default function SiteImagesPage() {
               <Btn kind="ink" onClick={saveFolder} disabled={busy || folder.trim() === data.folder_id}>{busy ? "Membaca…" : data.folder_id ? "Ganti folder" : "Pakai folder ini"}</Btn>
             </div>
             {data.folder_error && <p className="t-small text-error">{data.folder_error}</p>}
-            {data.folder_id && !data.folder_error && <p className="t-small text-mute">{data.photos.length} photographs · {setCount} of {data.slots.length} slots set{setCount < data.slots.length && " — sisanya masih foto contoh"}</p>}
+            {data.folder_id && !data.folder_error && <p className="t-small text-mute">{data.photos.length} foto · {setCount} dari {data.slots.length} tempat sudah diisi{setCount < data.slots.length && " — sisanya masih foto contoh"}</p>}
           </Card>
 
           {pages.map((page) => (
@@ -95,15 +95,15 @@ export default function SiteImagesPage() {
                   const p = s.file_id ? byId[s.file_id] : null;
                   return (
                     <li key={s.slot} className="flex flex-col gap-2">
-                      <button type="button" disabled={!data.folder_id} onClick={() => setPicking(s)} className={clsx("relative aspect-[4/3] overflow-hidden border transition-colors text-left", p ? "border-line hover:border-ink" : "border-dashed border-line hover:border-ink bg-[#f6f5f1]")} title={data.folder_id ? "Pilih foto" : "Atur folder dulu"}>
-                        {p ? <img src={api.img(p.thumb_url)} alt="" className="w-full h-full object-cover" loading="lazy" style={s.frame ? { objectPosition: `${s.frame.x}% ${s.frame.y}%` } : undefined} /> : <span className="absolute inset-0 flex items-center justify-center t-mono text-faint">placeholder</span>}
+                      <button type="button" disabled={!data.folder_id} onClick={() => setPicking(s)} className={clsx("relative aspect-[4/3] overflow-hidden rounded-lg border transition-colors text-left", p ? "border-line hover:border-accent" : "border-dashed border-[#d4d4d8] hover:border-accent bg-[#fafafa]")} title={data.folder_id ? "Pilih foto" : "Atur folder dulu"}>
+                        {p ? <img src={api.img(p.thumb_url)} alt="" className="w-full h-full object-cover" loading="lazy" style={s.frame ? { objectPosition: `${s.frame.x}% ${s.frame.y}%` } : undefined} /> : <span className="absolute inset-0 flex items-center justify-center text-[12px] font-medium text-accent">+ Pilih foto</span>}
                       </button>
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex flex-col"><span className="t-small">{s.description}</span><span className="t-mono text-faint">{s.slot}</span></div>
+                        <div className="flex flex-col"><span className="text-[13px] font-medium">{s.description}</span><span className="text-[11px] text-faint">{s.slot}</span></div>
                         {p && (
                           <span className="flex gap-3 shrink-0">
-                            <button type="button" onClick={() => setFraming(s)} className="link t-mono text-ink">framing{s.frame ? " ✓" : ""}</button>
-                            <button type="button" onClick={() => assign(s.slot, null)} className="link t-mono text-mute">kosongkan</button>
+                            <button type="button" onClick={() => setFraming(s)} className="text-[12px] font-medium text-accent hover:underline">Atur potongan{s.frame ? " ✓" : ""}</button>
+                            <button type="button" onClick={() => assign(s.slot, null)} className="text-[12px] font-medium text-mute hover:text-error">Kosongkan</button>
                           </span>
                         )}
                       </div>
@@ -129,16 +129,16 @@ export default function SiteImagesPage() {
       )}
 
       {picking && data && (
-        <div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4 admin-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) setPicking(null); }}>
-          <div role="dialog" aria-modal="true" className="admin-pop w-full max-w-[880px] max-h-[86vh] bg-white border border-line flex flex-col">
+        <div className="fixed inset-0 z-50 bg-[#18181b]/40 flex items-end sm:items-center justify-center p-4 admin-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) setPicking(null); }}>
+          <div role="dialog" aria-modal="true" className="admin-pop w-full max-w-[880px] max-h-[86vh] rounded-xl overflow-hidden bg-white border border-line flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-line">
-              <div className="flex flex-col"><span className="t-mono text-mute">{picking.page}</span><span className="font-serif text-[22px] leading-tight">{picking.description}</span></div>
-              <button type="button" onClick={() => setPicking(null)} aria-label="Tutup" className="text-mute hover:text-ink text-[18px]">✕</button>
+              <div className="flex flex-col"><span className="text-[12px] text-faint">{picking.page}</span><span className="text-[16px] font-semibold leading-tight">{picking.description}</span></div>
+              <button type="button" onClick={() => setPicking(null)} aria-label="Tutup" className="h-8 w-8 rounded-lg text-mute hover:bg-[#f4f4f5] hover:text-ink text-[20px]">×</button>
             </div>
             <ul className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-1.5 p-4 overflow-y-auto">
               {data.photos.map((p) => (
                 <li key={p.file_id}>
-                  <button type="button" onClick={() => assign(picking.slot, p.file_id)} title={p.filename} className={clsx("block w-full aspect-square bg-line overflow-hidden border-2 transition-colors", picking.file_id === p.file_id ? "border-ink" : "border-transparent hover:border-line")}>
+                  <button type="button" onClick={() => assign(picking.slot, p.file_id)} title={p.filename} className={clsx("block w-full aspect-square rounded-md bg-[#efeff1] overflow-hidden border-2 transition-colors", picking.file_id === p.file_id ? "border-accent" : "border-transparent hover:border-[#d4d4d8]")}>
                     <img src={api.img(p.thumb_url)} alt="" className="w-full h-full object-cover" loading="lazy" />
                   </button>
                 </li>

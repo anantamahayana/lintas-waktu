@@ -18,6 +18,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 - Admin › Kalender: judul bulan berbahasa Indonesia dengan tombol ‹ Hari ini ›, kisi bulan dalam kartu, label booking berwarna per status (sementara, dipesan, diblokir, selesai, batal), hari ini ditandai, daftar Akan datang dalam kartu.
 - Admin › Proyek: tab kategori dengan jumlah, kartu proyek bersampul 4:3 dengan nomor urut, label Terbit/unggulan/Draf.
 - Admin › halaman form (Sesi baru, Invoice baru, Proyek baru/ubah, Teks situs, Pengaturan, Foto situs): tautan kembali "← …" yang seragam, keterangan halaman, tab Teks situs bergaya baru dan menempel di bawah topbar, teks Inggris yang tersisa diterjemahkan.
+- Admin › Foto situs: kotak foto bersudut membulat, tempat kosong bertulisan "+ Pilih foto", tombol "Atur potongan"/"Kosongkan", dialog pilih foto dan editor komposisi bergaya baru.
 
 ## 2026-12-08 · NantaPakeAI
 - Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
