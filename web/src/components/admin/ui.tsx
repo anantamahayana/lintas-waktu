@@ -100,6 +100,34 @@ export function Stat({ n, label, active, onClick }: { n: number | string; label:
   );
 }
 
+/** Segmented filter tabs with counts (Figma: "Tabs"). */
+export function Tabs<K extends string>({ items, value, onChange, label }: { items: { key: K; label: string; n?: number }[]; value: K; onChange: (k: K) => void; label?: string }) {
+  return (
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full overflow-x-auto gap-1 rounded-[9px] bg-[#efeff1] p-1">
+      {items.map((it) => (
+        <button key={it.key} type="button" role="tab" aria-selected={value === it.key} onClick={() => onChange(it.key)}
+          className={clsx("shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors", value === it.key ? "bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-mute hover:text-ink")}>
+          {it.label}{it.n !== undefined && <span className="text-[11px] text-faint tabular-nums">{it.n}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Thin progress bar with an "n/m" label; turns green when full. */
+export function Progress({ n, of, label }: { n: number; of: number; label?: string }) {
+  const pct = of > 0 ? Math.min(100, (n / of) * 100) : 0;
+  return (
+    <span className="inline-flex items-center gap-2 text-[12px] text-mute tabular-nums">
+      <span className="relative h-1.5 w-[70px] rounded-full bg-[#eeeef0] overflow-hidden"><span className={clsx("absolute inset-y-0 left-0 rounded-full", pct >= 100 ? "bg-[#17b26a]" : "bg-accent")} style={{ width: `${pct}%` }} /></span>
+      {label ?? `${n}/${of}`}
+    </span>
+  );
+}
+
+/** Table inside a card: header row tinted, rows separated by hairlines. Use with <th>/<td> as usual. */
+export const tableCard = "w-full text-left text-[13px] [&_thead_th]:bg-[#fafafa] [&_thead_th]:py-2.5 [&_thead_th]:px-4 [&_thead_th]:text-[11px] [&_thead_th]:font-semibold [&_thead_th]:uppercase [&_thead_th]:tracking-[0.04em] [&_thead_th]:text-mute [&_thead_th]:border-b [&_thead_th]:border-line [&_td]:px-4 [&_td]:py-3 [&_td]:align-middle [&_tbody_tr]:border-b [&_tbody_tr]:border-line [&_tbody_tr:last-child]:border-0 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-[#fafafa]";
+
 /* ------------------------------------------------------------------ toasts
    Stacked, bottom-centre. `toast(msg)` for success, `toast(msg, true)` for
    errors (stay longer, dismissable). Call from anywhere in the admin. */

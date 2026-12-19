@@ -5,7 +5,7 @@ import Link from "next/link";
 import { api, type SessionOut } from "@/lib/admin-api";
 import { SystemStatus } from "@/components/admin/SystemStatus";
 import { DueInvoices } from "@/components/admin/DueInvoices";
-import { Btn, Input, PageHeader, Pill, Stat, daysLeft, fmtDate, Empty, LoadError, SkeletonRows } from "@/components/admin/ui";
+import { Btn, Input, PageHeader, Pill, Progress, Tabs, daysLeft, fmtDate, tableCard, Empty, LoadError, SkeletonRows } from "@/components/admin/ui";
 
 type Filter = "all" | "new" | "choosing" | "unopened" | "completed" | "deadline";
 
@@ -45,25 +45,28 @@ export default function SessionsPage() {
     return <Pill tone="warn">Sedang memilih</Pill>;
   };
 
+  const active = (rows ?? []).filter((s) => s.status !== "completed").length;
+  const FILTERS: { key: Filter; label: string }[] = [{ key: "all", label: "Semua" }, { key: "new", label: "Baru" }, { key: "choosing", label: "Memilih" }, { key: "unopened", label: "Belum dibuka" }, { key: "completed", label: "Selesai" }, { key: "deadline", label: "Mau berakhir" }];
+  const reload = () => api.get<SessionOut[]>("/api/admin/sessions").then(setRows).catch(() => {});
+
   return (
     <>
       <PageHeader
-        eyebrow="Galeri klien"
         title="Sesi galeri"
+        sub={rows ? `${active} sesi aktif · klien memilih foto lewat link + PIN` : "Klien memilih foto lewat link + PIN"}
         actions={
           <>
-            <Input placeholder="Cari klien…" value={q} onChange={(e) => setQ(e.target.value)} className="!w-[220px]" />
-            <Link href="/admin/sessions/new" className="ink-btn !py-2.5 !px-4">+ Sesi baru</Link>
+            <Btn onClick={reload}>Muat ulang</Btn>
+            <Link href="/admin/sessions/new" className="ink-btn">+ Sesi baru</Link>
           </>
         }
       />
 
       <SystemStatus />
       <DueInvoices />
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
-        {([["new", "Baru dikirim · belum dibuka"], ["choosing", "Choosing"], ["unopened", "Belum dibuka"], ["completed", "Completed"], ["deadline", "Batas waktu ≤ 2 hari"]] as const).map(([k, l]) => (
-          <Stat key={k} n={buckets.counts[k]} label={l} active={filter === k} onClick={() => setFilter(filter === k ? "all" : k)} />
-        ))}
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <Tabs label="Saring sesi" value={filter} onChange={setFilter} items={FILTERS.map((f) => ({ ...f, n: f.key === "all" ? rows?.length : buckets.counts[f.key as Exclude<Filter, "all">] }))} />
+        <Input placeholder="Cari nama klien…" value={q} onChange={(e) => setQ(e.target.value)} className="sm:!w-[240px] sm:ml-auto" />
       </div>
 
       {err ? (
@@ -71,53 +74,52 @@ export default function SessionsPage() {
       ) : rows === null ? (
         <SkeletonRows n={6} />
       ) : shown.length === 0 ? (
-        filter !== "all"
-          ? <Empty title={`Tidak ada sesi ${filter}.`} body="Coba filter lain, atau buat sesi baru." action={<Btn onClick={() => setFilter("all")}>Tampilkan semua</Btn>} />
-          : <Empty title="Belum ada galeri klien." body="Satu sesi mengubah folder Google Drive menjadi galeri privat ber-PIN tempat klien memilih foto favoritnya." action={<Link href="/admin/sessions/new" className="ink-btn !py-2.5 !px-4">Buat sesi pertama</Link>} />
+        filter !== "all" || q
+          ? <Empty title="Tidak ada sesi yang cocok." body="Coba saringan lain atau kosongkan pencarian." action={<Btn onClick={() => { setFilter("all"); setQ(""); }}>Tampilkan semua</Btn>} />
+          : <Empty title="Belum ada galeri klien." body="Satu sesi mengubah folder Google Drive menjadi galeri privat ber-PIN tempat klien memilih foto favoritnya." action={<Link href="/admin/sessions/new" className="ink-btn">Buat sesi pertama</Link>} />
       ) : (
-        <table className="w-full border-t border-line">
-          <thead>
-            <tr className="t-mono text-faint text-left">
-              <th className="py-3 pr-4 font-normal w-[72px]"></th>
-              <th className="py-3 pr-4 font-normal">Klien</th>
-              <th className="py-3 pr-4 font-normal">Status</th>
-              <th className="py-3 pr-4 font-normal hidden md:table-cell">PIN</th>
-              <th className="py-3 pr-4 font-normal hidden md:table-cell">Pilihan</th>
-              <th className="py-3 pr-4 font-normal hidden lg:table-cell">Batas waktu</th>
-              <th className="py-3 font-normal hidden lg:table-cell">Aktivitas terakhir</th>
-            </tr>
-          </thead>
-          <tbody>
-            {shown.map((s) => (
-              <tr key={s.id} className="border-t border-line hover:bg-[#f6f5f1] transition-colors">
-                <td className="py-3 pr-4">
-                  <Link href={`/admin/sessions/${s.id}`} className="block w-16 h-12 bg-line overflow-hidden">
-                    {s.preview_urls[0] && <img src={api.img(s.preview_urls[0])} alt="" className="w-full h-full object-cover" />}
-                  </Link>
-                </td>
-                <td className="py-3 pr-4">
-                  <Link href={`/admin/sessions/${s.id}`} className="flex flex-col gap-0.5">
-                    <span className="text-[14px] font-medium flex items-center gap-2">{s.client_name}{s.is_new && <span className="t-mono !text-[9px] bg-error text-white px-1.5 py-0.5">Baru</span>}</span>
-                    <span className="t-small text-mute">{s.notes?.split("\n")[0] || `Dibuat ${fmtDate(s.created_at)}`}</span>
-                  </Link>
-                </td>
-                <td className="py-3 pr-4">{statusOf(s)}</td>
-                <td className="py-3 pr-4 t-small hidden md:table-cell">{s.has_pin ? <span className="font-mono tracking-[0.2em]">{s.pin ?? "••••"}</span> : <span className="text-faint">—</span>}</td>
-                <td className="py-3 pr-4 t-small hidden md:table-cell">
-                  {s.status === "completed" ? `${s.selected_count} / ${s.photo_limit}${s.extra_count ? ` +${s.extra_count}` : ""}` : `${s.draft_count} / ${s.photo_limit}`}
-                </td>
-                <td className="py-3 pr-4 t-small hidden lg:table-cell">
-                  {s.status === "completed" ? "—" : s.expires_at ? `${fmtDate(s.expires_at)} · ${daysLeft(s.expires_at)} hr` : "No deadline"}
-                </td>
-                <td className="py-3 t-small text-mute hidden lg:table-cell">
-                  {s.status === "completed" ? `Dikirim ${fmtDate(s.submitted_at)}` : s.last_seen_at ? `Dibuka ${fmtDate(s.last_seen_at, true)}` : "Link belum dibuka"}
-                </td>
+        <div className="rounded-xl border border-line bg-white overflow-hidden">
+          <table className={tableCard}>
+            <thead>
+              <tr>
+                <th>Klien</th>
+                <th className="hidden md:table-cell">Foto dipilih</th>
+                <th>Status</th>
+                <th className="hidden md:table-cell">PIN</th>
+                <th className="hidden lg:table-cell">Terakhir dibuka</th>
+                <th className="hidden lg:table-cell">Berakhir</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {shown.map((s) => {
+                const picked = s.status === "completed" ? s.selected_count : s.draft_count;
+                const d = daysLeft(s.expires_at);
+                return (
+                  <tr key={s.id}>
+                    <td>
+                      <Link href={`/admin/sessions/${s.id}`} className="flex items-center gap-3 min-w-0">
+                        <span className="shrink-0 w-12 h-9 rounded-md bg-[#efeff1] overflow-hidden">
+                          {s.preview_urls[0] && <img src={api.img(s.preview_urls[0])} alt="" className="w-full h-full object-cover" />}
+                        </span>
+                        <span className="flex flex-col min-w-0">
+                          <span className="font-medium flex items-center gap-2 truncate">{s.client_name}{s.is_new && <Pill tone="info">Baru</Pill>}</span>
+                          <span className="text-[12px] text-mute truncate">{s.notes?.split("\n")[0] || `/g/${s.slug}`}</span>
+                        </span>
+                      </Link>
+                    </td>
+                    <td className="hidden md:table-cell"><Progress n={picked} of={s.photo_limit} label={`${picked}/${s.photo_limit}${s.status === "completed" && s.extra_count ? ` +${s.extra_count}` : ""}`} /></td>
+                    <td>{statusOf(s)}</td>
+                    <td className="hidden md:table-cell text-mute">{s.has_pin ? <span className="font-mono tracking-[0.15em]">{s.pin ?? "••••"}</span> : "—"}</td>
+                    <td className="hidden lg:table-cell text-mute">{s.status === "completed" ? `Dikirim ${fmtDate(s.submitted_at)}` : s.last_seen_at ? fmtDate(s.last_seen_at, true) : "Belum dibuka"}</td>
+                    <td className="hidden lg:table-cell text-mute">{s.status === "completed" ? "—" : s.expires_at ? `${d} hari · ${fmtDate(s.expires_at)}` : "Tanpa batas"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
-      <p className="mt-8 t-small text-faint"><Btn kind="ghost" className="!py-1.5 !px-3" onClick={() => api.get<SessionOut[]>("/api/admin/sessions").then(setRows)}>Muat ulang</Btn></p>
+      {rows && shown.length > 0 && <p className="mt-3 text-[12px] text-mute">Menampilkan {shown.length} dari {rows.length} sesi</p>}
     </>
   );
 }
