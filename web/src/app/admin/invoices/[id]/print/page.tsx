@@ -14,7 +14,7 @@ export default function InvoicePrintPage({ params }: { params: Promise<{ id: str
   useEffect(() => {
     Promise.all([api.get<Invoice>(`/api/admin/invoices/${id}`), api.get<InvoiceBusiness>("/api/admin/invoice-settings")])
       .then(([inv, biz]) => { setData({ inv, biz }); setTimeout(() => window.print(), 400); })
-      .catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
+      .catch((e) => setErr(e instanceof Error ? e.message : "Gagal"));
   }, [id]);
   if (err) return <LoadError error={err} retry={() => location.reload()} />;
   if (!data) return <SkeletonForm fields={6} />;

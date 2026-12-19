@@ -15,7 +15,7 @@ export default function SessionsPage() {
   const [filter, setFilter] = useState<Filter>("all");
 
   const [err, setErr] = useState<string | null>(null);
-  const load = () => { api.get<SessionOut[]>("/api/admin/sessions").then((x) => { setRows(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Failed")); };
+  const load = () => { api.get<SessionOut[]>("/api/admin/sessions").then((x) => { setRows(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Gagal")); };
   useEffect(() => { load(); }, []);
 
   const buckets = useMemo(() => {

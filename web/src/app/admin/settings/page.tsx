@@ -19,7 +19,7 @@ export default function SettingsPage() {
 
   const [err, setErr] = useState<string | null>(null);
   const load = () => {
-    api.get<SiteSettings>("/api/admin/site-settings").then((x) => { setS(x); setSaved(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
+    api.get<SiteSettings>("/api/admin/site-settings").then((x) => { setS(x); setSaved(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Gagal"));
     api.get<Branding>("/api/admin/branding").then(setB).catch(() => {});
   };
   useEffect(() => { load(); }, []);
@@ -59,22 +59,22 @@ export default function SettingsPage() {
       toast("Pengaturan tersimpan");
     } catch (err) {
       if (err instanceof ApiError && Object.keys(err.fields).length) { setErrors(err.fields); focusFirstInvalid(); }
-      toast(err instanceof Error ? err.message : "Failed", true);
+      toast(err instanceof Error ? err.message : "Gagal", true);
     } finally { setBusy(false); }
   }
 
   async function uploadLogo(file: File) {
     const fd = new FormData(); fd.append("file", file);
-    try { const r = await api.upload<Branding>("/api/admin/branding/logo", fd); setB(r); toast("Logo diunggah"); } catch (err) { toast(err instanceof Error ? err.message : "Failed", true); }
+    try { const r = await api.upload<Branding>("/api/admin/branding/logo", fd); setB(r); toast("Logo diunggah"); } catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); }
   }
   async function removeLogo() {
     if (!(await confirm({ title: "Hapus logo?", body: "Galeri klien akan menampilkan nama studio sebagai teks. Logo bisa diunggah lagi kapan saja.", action: "Hapus logo", danger: true }))) return;
-    try { await api.del("/api/admin/branding/logo"); setB((x) => (x ? { ...x, logo_url: null } : x)); toast("Logo dihapus"); } catch (err) { toast(err instanceof Error ? err.message : "Failed", true); }
+    try { await api.del("/api/admin/branding/logo"); setB((x) => (x ? { ...x, logo_url: null } : x)); toast("Logo dihapus"); } catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); }
   }
 
   return (
     <>
-      <PageHeader eyebrow="Website" title="Pengaturan situs" actions={<Btn kind="ink" onClick={(e) => save(e as unknown as FormEvent)} disabled={busy || !dirty}>{busy ? "Menyimpan…" : dirty ? "Simpan perubahan" : "Tersimpan"}</Btn>} />
+      <PageHeader title="Pengaturan" sub="Profil, bawaan galeri dan invoice, pesan WhatsApp, logo, kata sandi" actions={<Btn kind="ink" onClick={(e) => save(e as unknown as FormEvent)} disabled={busy || !dirty}>{busy ? "Menyimpan…" : dirty ? "Simpan perubahan" : "Tersimpan"}</Btn>} />
       <form onSubmit={save} noValidate className="grid lg:grid-cols-2 gap-6 items-start">
         <div className="flex flex-col gap-6">
           <Card title="Studio">
@@ -147,7 +147,7 @@ function PasswordCard() {
       toast("Kata sandi diganti");
     } catch (err) {
       if (err instanceof ApiError && err.status === 400) { setErrors({ current: "Itu bukan kata sandi saat ini." }); focusFirstInvalid(); }
-      else toast(err instanceof Error ? err.message : "Failed", true);
+      else toast(err instanceof Error ? err.message : "Gagal", true);
     } finally { setBusy(false); }
   }
   return (
@@ -177,7 +177,7 @@ function InvoiceCard() {
     if (!b) return;
     setBusy(true);
     try { const r = await api.put<InvoiceBusiness>("/api/admin/invoice-settings", b); setB(r); setSaved(r); toast("Data invoice tersimpan"); }
-    catch (err) { toast(err instanceof Error ? err.message : "Failed", true); } finally { setBusy(false); }
+    catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); } finally { setBusy(false); }
   }
   return (
     <Card title="Invoice · kop & pembayaran">

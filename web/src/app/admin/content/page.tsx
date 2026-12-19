@@ -50,7 +50,7 @@ export default function SiteTextPage() {
     api.get<Record<Loc, Tree>>("/api/admin/copy").then((o) => {
       const v = { en: mergeCopy(DEFAULTS.en, o.en), id: mergeCopy(DEFAULTS.id, o.id) };
       setVal(v); setSaved(JSON.stringify(v)); setErr(null);
-    }).catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
+    }).catch((e) => setErr(e instanceof Error ? e.message : "Gagal"));
   };
   useEffect(() => { load(); }, []);
   const dirty = !!val && JSON.stringify(val) !== saved;
@@ -81,7 +81,7 @@ export default function SiteTextPage() {
       setSaved(JSON.stringify(val));
       toast("Teks situs tersimpan — website diperbarui dalam semenit");
     } catch (e) {
-      toast(e instanceof Error ? e.message : "Failed", true);
+      toast(e instanceof Error ? e.message : "Gagal", true);
     } finally {
       setBusy(false);
     }
@@ -192,40 +192,36 @@ export default function SiteTextPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Website"
         title="Teks situs"
+        sub={<>Semua teks di situs publik, Inggris dan Indonesia. Kolom yang diubah ditandai; “Atur ulang” mengembalikan teks asli.{changed > 0 && <span className="text-ink font-medium"> · {changed} diubah dari aslinya</span>}</>}
         actions={
           <>
-            <a className="action !py-2.5 !px-4" href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>
+            <a className="action" href="/" target="_blank" rel="noreferrer">Lihat website ↗</a>
             <Btn kind="ink" disabled={!dirty || busy} onClick={save}>{busy ? "Menyimpan…" : dirty ? "Simpan" : "Tersimpan"}</Btn>
           </>
         }
       />
-      <p className="t-small text-mute max-w-[70ch] -mt-2 mb-5">
-        Every text on the public website, in English and Indonesian. Changed fields are highlighted; “Reset” brings back the original wording. Layout and photos are set elsewhere (Projects, Site images).
-        {changed > 0 && <span className="text-ink"> · {changed} change{changed === 1 ? "" : "s"} from the original</span>}
-      </p>
 
-      <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-line -mx-1 px-1 pb-3 pt-1 mb-4 flex flex-col sm:flex-row gap-3 sm:items-center">
-        <div role="tablist" className="flex flex-wrap gap-1">
+      <div className="sticky top-14 z-10 bg-[#f7f7f8] -mx-1 px-1 py-2 mb-3 flex flex-col sm:flex-row gap-3 sm:items-center">
+        <div role="tablist" className="inline-flex max-w-full overflow-x-auto gap-1 rounded-[9px] bg-[#efeff1] p-1 self-start">
           {TABS.map((x) => (
-            <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)} className={clsx("t-mono px-3 py-2 border", tab === x.key ? "border-ink text-ink" : "border-transparent text-mute hover:text-ink")}>{x.label}</button>
+            <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} onClick={() => setTab(x.key)} className={clsx("shrink-0 rounded-md px-2.5 py-1 text-[12px] font-medium transition-colors", tab === x.key ? "bg-white text-ink shadow-[0_1px_2px_rgba(0,0,0,.08)]" : "text-mute hover:text-ink")}>{x.label}</button>
           ))}
         </div>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari teks…" className="field !h-10 sm:ml-auto sm:w-56" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari teks…" className="field sm:ml-auto sm:!w-56" />
       </div>
 
-      <div className="border border-line bg-white p-4 sm:p-6 flex flex-col gap-2">
+      <div className="rounded-xl border border-line bg-white p-4 sm:p-6 flex flex-col gap-2">
         {current.roots.map((r) => (
           <div key={r.join(".")} className="flex flex-col">
-            {current.roots.length > 1 && <h3 className="t-mono text-ink pt-4 first:pt-0 pb-1">{human(r[r.length - 1])}</h3>}
+            {current.roots.length > 1 && <h3 className="text-[13px] font-semibold pt-4 first:pt-0 pb-1">{human(r[r.length - 1])}</h3>}
             {renderNode(r, current.skip)}
           </div>
         ))}
       </div>
 
       <div className="flex justify-between items-center pt-5">
-        <button type="button" onClick={resetAll} className="link t-mono text-faint hover:text-error">Kembalikan semua teks ke aslinya</button>
+        <button type="button" onClick={resetAll} className="text-[13px] font-medium text-error hover:underline">Kembalikan semua teks ke aslinya</button>
         <Btn kind="ink" disabled={!dirty || busy} onClick={save}>{busy ? "Menyimpan…" : dirty ? "Simpan" : "Tersimpan"}</Btn>
       </div>
     </>

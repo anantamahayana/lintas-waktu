@@ -124,7 +124,7 @@ export function InvoiceForm({ invoice, business }: { invoice?: Invoice; business
     if (!invoice) return;
     if (!(await confirm({ title: `Hapus ${invoice.number}?`, body: "Draf terhapus permanen. Invoice lunas tidak bisa dihapus — batalkan (void) saja.", action: "Hapus", danger: true }))) return;
     try { await api.del(`/api/admin/invoices/${invoice.id}`); setSaved(v); toast(`${invoice.number} dihapus`); router.push("/admin/invoices"); }
-    catch (err) { toast(err instanceof Error ? err.message : "Failed", true); }
+    catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); }
   }
 
   const cur = v.currency;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ApiError, api, type SessionOut, type SiteSettings } from "@/lib/admin-api";
 import { Btn, Card, Field, Input, LangPick, PageHeader, Textarea, focusFirstInvalid, toast, useUnsavedChanges, type FieldErrors } from "@/components/admin/ui";
@@ -91,7 +92,7 @@ export default function NewSessionPage() {
 
   return (
     <>
-      <PageHeader eyebrow="Galeri klien" title="Sesi baru" />
+      <PageHeader eyebrow={<Link href="/admin" className="hover:text-ink">← Sesi galeri</Link>} title="Sesi galeri baru" sub="Klien membuka galeri lewat link + PIN dan memilih foto favoritnya" />
       <form onSubmit={onSubmit} noValidate className="grid lg:grid-cols-[minmax(0,560px)_1fr] gap-8 items-start">
         <div className="flex flex-col gap-6">
           <div className="grid sm:grid-cols-[1fr_220px] gap-5">

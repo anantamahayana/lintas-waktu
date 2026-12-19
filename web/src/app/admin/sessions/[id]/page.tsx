@@ -39,7 +39,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
   const [err, setErr] = useState<string | null>(null);
   const [view, setView] = useState<number | null>(null);
   const [tab, setTab] = useState<"picks" | "notes">("picks");
-  const load = useCallback(() => api.get<SessionDetail>(`/api/admin/sessions/${id}`).then((x) => { setS(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Failed")), [id]);
+  const load = useCallback(() => api.get<SessionDetail>(`/api/admin/sessions/${id}`).then((x) => { setS(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Gagal")), [id]);
   useEffect(() => { load(); }, [load]);
 
   // cache progress while the gallery is being prepared

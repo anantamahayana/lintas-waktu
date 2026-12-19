@@ -44,7 +44,7 @@ export default function SiteImagesPage() {
   const [picking, setPicking] = useState<Slot | null>(null);
   const [framing, setFraming] = useState<Slot | null>(null);
 
-  const load = () => api.get<Data>("/api/admin/site-images").then((d) => { setData(d); setFolder(d.folder_id); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
+  const load = () => api.get<Data>("/api/admin/site-images").then((d) => { setData(d); setFolder(d.folder_id); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Gagal"));
   useEffect(() => { load(); }, []);
 
   const byId = useMemo(() => Object.fromEntries((data?.photos ?? []).map((p) => [p.file_id, p])), [data]);
@@ -57,24 +57,24 @@ export default function SiteImagesPage() {
     }
     setBusy(true);
     try { const d = await api.put<Data>("/api/admin/site-images", { folder_id: folder.trim() }); setData(d); setFolder(d.folder_id); toast(d.folder_id ? `Folder dibaca · ${d.photos.length} foto` : "Folder dikosongkan"); }
-    catch (e) { toast(e instanceof Error ? e.message : "Failed", true); } finally { setBusy(false); }
+    catch (e) { toast(e instanceof Error ? e.message : "Gagal", true); } finally { setBusy(false); }
   }
   async function assign(slot: string, file_id: string | null) {
     try { const d = await api.put<Data>("/api/admin/site-images", { slots: { [slot]: file_id } }); setData(d); setPicking(null); toast(file_id ? "Foto dipasang — tampil di website sebentar lagi" : "Kembali ke foto contoh"); }
-    catch (e) { toast(e instanceof Error ? e.message : "Failed", true); }
+    catch (e) { toast(e instanceof Error ? e.message : "Gagal", true); }
   }
   async function saveFrame(slot: string, frame: Frame | null) {
     try { const d = await api.put<Data>("/api/admin/site-images", { frames: { [slot]: frame } }); setData(d); setFraming(null); toast("Komposisi tersimpan — tampil di website sebentar lagi"); }
-    catch (e) { toast(e instanceof Error ? e.message : "Failed", true); }
+    catch (e) { toast(e instanceof Error ? e.message : "Gagal", true); }
   }
   async function sync() {
     try { const d = await api.post<Data>("/api/admin/site-images/sync"); setData(d); toast(`Folder dibaca ulang · ${d.photos.length} foto`); }
-    catch (e) { toast(e instanceof Error ? e.message : "Failed", true); }
+    catch (e) { toast(e instanceof Error ? e.message : "Gagal", true); }
   }
 
   return (
     <>
-      <PageHeader eyebrow="Website" title="Foto situs" actions={data?.folder_id ? <Btn onClick={sync}>Sinkronkan folder</Btn> : undefined} />
+      <PageHeader title="Foto situs" actions={data?.folder_id ? <Btn onClick={sync}>Sinkronkan folder</Btn> : undefined} />
 
       {err ? <LoadError error={err} retry={() => { setErr(null); load(); }} /> : !data ? <SkeletonCards n={4} /> : (
         <div className="flex flex-col gap-6">

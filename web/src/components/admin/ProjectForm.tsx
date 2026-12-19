@@ -88,7 +88,7 @@ export function ProjectForm({ project }: { project?: Project }) {
   async function sync() {
     if (!project) return;
     try { const r = await api.post<Project>(`/api/admin/projects/${project.id}/sync`); setPhotos(r.photos ?? []); toast(`Folder dibaca ulang · ${r.photo_count} foto`); }
-    catch (err) { toast(err instanceof Error ? err.message : "Failed", true); }
+    catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); }
   }
 
   async function remove() {
@@ -96,7 +96,7 @@ export function ProjectForm({ project }: { project?: Project }) {
     const ok = await confirm({ title: `Hapus “${project.title}”?`, body: "Proyek dan teksnya dihapus dari admin dan website. Foto di Google Drive tidak disentuh. Tidak bisa dibatalkan.", action: "Delete project", danger: true });
     if (!ok) return;
     try { await api.del(`/api/admin/projects/${project.id}`); setSaved(v); toast(`“${project.title}” dihapus`); router.push("/admin/projects"); }
-    catch (err) { toast(err instanceof Error ? err.message : "Failed", true); }
+    catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); }
   }
 
   return (
