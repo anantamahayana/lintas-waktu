@@ -10,15 +10,15 @@ import { Btn, Field, Input, LoadError, PageHeader, Select, Textarea, confirm, fo
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const parse = (s: string) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const addDays = (s: string, n: number) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const long = (s: string) => parse(s).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const DOW = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"];
+const long = (s: string) => parse(s).toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 
 const STATUS: Record<BookingStatus, { label: string; chip: string; dot: string }> = {
-  tentative: { label: "Sementara", chip: "border border-dashed border-ink/50 text-ink bg-white", dot: "bg-white border border-ink" },
-  booked: { label: "Dipesan", chip: "bg-ink text-white", dot: "bg-ink" },
-  blocked: { label: "Diblokir", chip: "bg-line text-mute", dot: "bg-faint" },
-  done: { label: "Selesai", chip: "bg-[#5f7a4a] text-white", dot: "bg-[#5f7a4a]" },
+  tentative: { label: "Sementara", chip: "border border-dashed border-[#f79009] bg-[#fffaeb] text-[#b54708]", dot: "bg-[#fffaeb] border border-dashed border-[#f79009]" },
+  booked: { label: "Dipesan", chip: "bg-[#eef0ff] text-[#3538cd]", dot: "bg-accent" },
+  blocked: { label: "Diblokir", chip: "bg-[#f4f4f5] text-[#52525b]", dot: "bg-[#a1a1aa]" },
+  done: { label: "Selesai", chip: "bg-[#ecfdf3] text-[#067647]", dot: "bg-[#17b26a]" },
   cancelled: { label: "Batal", chip: "line-through text-faint border border-line", dot: "bg-white border border-line" },
 };
 const KINDS = [["wedding", "Wedding"], ["prewedding", "Pre-wedding"], ["editorial", "Editorial"], ["event", "Event"], ["personal", "Personal"], ["block", "Blokir (pribadi / perjalanan)"]] as const;
@@ -40,7 +40,7 @@ export default function CalendarPage() {
   const load = useCallback(() => {
     const first = `${ym}-01`;
     const from = addDays(first, -7), to = addDays(first, 45);
-    api.get<Booking[]>(`/api/admin/bookings?from=${from}&to=${to}`).then((x) => { setRows(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Failed"));
+    api.get<Booking[]>(`/api/admin/bookings?from=${from}&to=${to}`).then((x) => { setRows(x); setErr(null); }).catch((e) => setErr(e instanceof Error ? e.message : "Gagal"));
   }, [ym]);
   useEffect(() => { load(); }, [load]);
 
@@ -63,44 +63,44 @@ export default function CalendarPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Bisnis"
-        title="Kalender"
+        title={`${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`}
+        sub={rows ? `${(rows ?? []).filter((b) => b.start_date.slice(0, 7) === ym && b.status !== "blocked" && b.status !== "cancelled").length} booking bulan ini · hanya admin yang melihat detail` : "Hanya admin yang melihat detail"}
         actions={
           <>
             <div className="flex items-center gap-1">
-              <Btn onClick={() => shift(-1)} aria-label="Bulan sebelumnya">←</Btn>
-              <button type="button" onClick={() => setYm(today.slice(0, 7))} className="t-mono px-3 min-w-[150px] text-center">{MONTHS[Number(ym.slice(5)) - 1]} {ym.slice(0, 4)}</button>
-              <Btn onClick={() => shift(1)} aria-label="Bulan berikutnya">→</Btn>
+              <Btn onClick={() => shift(-1)} aria-label="Bulan sebelumnya">‹</Btn>
+              <Btn onClick={() => setYm(today.slice(0, 7))}>Hari ini</Btn>
+              <Btn onClick={() => shift(1)} aria-label="Bulan berikutnya">›</Btn>
             </div>
             <Btn kind="ink" onClick={() => setEditing({ start_date: today })}>+ Tambah booking</Btn>
           </>
         }
       />
 
-      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-5 t-small text-mute">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-4 text-[12px] text-mute">
         {(Object.keys(STATUS) as BookingStatus[]).map((s) => <span key={s} className="inline-flex items-center gap-2"><span className={clsx("h-2.5 w-2.5 rounded-full", STATUS[s].dot)} />{STATUS[s].label}</span>)}
       </div>
 
       {err ? <LoadError error={err} retry={() => { setErr(null); load(); }} /> : (
-        <div className="border border-line bg-white">
-          <div className="grid grid-cols-7 border-b border-line">{DOW.map((d) => <span key={d} className="t-mono text-faint px-2 py-2">{d}</span>)}</div>
+        <div className="rounded-xl border border-line bg-white overflow-hidden">
+          <div className="grid grid-cols-7 border-b border-line">{DOW.map((d) => <span key={d} className="text-[10px] font-semibold uppercase tracking-[0.05em] text-faint px-2.5 py-2">{d}</span>)}</div>
           <div className="grid grid-cols-7">
             {days.map((d, i) => {
               const inMonth = d.slice(0, 7) === ym;
               const list = byDay[d] ?? [];
               const taken = list.some((b) => b.status === "booked" || b.status === "blocked" || b.status === "done");
               return (
-                <div key={d} className={clsx("min-h-[96px] lg:min-h-[112px] border-line p-1.5 flex flex-col gap-1 relative group", i % 7 !== 6 && "border-r", i < 35 && "border-b", !inMonth && "bg-[#f6f5f1] text-faint", taken && inMonth && "bg-[#fbfaf7]")}>
+                <div key={d} className={clsx("min-h-[96px] lg:min-h-[112px] border-line p-1.5 flex flex-col gap-1 relative group", i % 7 !== 6 && "border-r", i < 35 && "border-b", !inMonth && "bg-[#fafafa] text-faint", taken && inMonth && "bg-[#fcfcfd]")}>
                   <button type="button" onClick={() => setEditing({ start_date: d })} className="flex items-center justify-between" aria-label={`Tambah booking pada ${long(d)}`}>
-                    <span className={clsx("t-small tabular-nums h-6 w-6 flex items-center justify-center rounded-full", d === today && "bg-ink text-white")}>{Number(d.slice(8))}</span>
-                    <span className="t-mono text-faint opacity-0 group-hover:opacity-100 transition-opacity">+</span>
+                    <span className={clsx("text-[12px] font-medium tabular-nums h-6 w-6 flex items-center justify-center rounded-full", d === today && "bg-accent text-white font-semibold")}>{Number(d.slice(8))}</span>
+                    <span className="text-[13px] text-faint opacity-0 group-hover:opacity-100 transition-opacity">+</span>
                   </button>
                   {list.slice(0, 3).map((b) => (
-                    <button key={b.id} type="button" onClick={() => setEditing(b)} title={`${b.title}${b.location ? ` · ${b.location}` : ""}`} className={clsx("text-left t-small !text-[11px] leading-tight px-1.5 py-0.5 truncate", STATUS[b.status].chip, rows === null && "invisible")}>
+                    <button key={b.id} type="button" onClick={() => setEditing(b)} title={`${b.title}${b.location ? ` · ${b.location}` : ""}`} className={clsx("text-left text-[11px] font-medium leading-tight rounded px-1.5 py-0.5 truncate", STATUS[b.status].chip, rows === null && "invisible")}>
                       {b.start_time && d === b.start_date ? `${b.start_time} ` : ""}{b.title}
                     </button>
                   ))}
-                  {list.length > 3 && <span className="t-small !text-[11px] text-faint px-1.5">+{list.length - 3} more</span>}
+                  {list.length > 3 && <span className="t-small !text-[11px] text-faint px-1.5">+{list.length - 3} lagi</span>}
                 </div>
               );
             })}
@@ -109,21 +109,23 @@ export default function CalendarPage() {
       )}
 
       {upcoming.length > 0 && (
-        <div className="mt-8">
-          <h2 className="t-mono text-mute mb-3">Akan datang</h2>
-          <ul className="border-t border-line">
+        <section className="mt-6 rounded-xl border border-line bg-white overflow-hidden">
+          <h2 className="px-5 py-3.5 border-b border-line text-[14px] font-semibold">Akan datang</h2>
+          <ul>
             {upcoming.map((b) => (
-              <li key={b.id} className="border-b border-line py-3 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="t-small tabular-nums text-mute w-[150px]">{long(b.start_date)}{b.end_date !== b.start_date && ` → ${long(b.end_date).slice(0, 6)}`}</span>
-                <button type="button" onClick={() => setEditing(b)} className="link text-[14px]">{b.title}</button>
-                <span className="t-small text-mute">{b.location}</span>
-                <span className={clsx("t-mono !text-[9px] px-1.5 py-0.5", STATUS[b.status].chip)}>{STATUS[b.status].label}</span>
-                {b.conflicts.length > 0 && <span className="t-small text-error">overlaps {b.conflicts.join(", ")}</span>}
-                {b.invoice_number && <Link href={`/admin/invoices/${b.invoice_id}`} className="link t-small">{b.invoice_number}</Link>}
+              <li key={b.id} className="border-b border-line last:border-0 px-5 py-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+                <span className={clsx("h-2 w-2 rounded-full shrink-0", STATUS[b.status].dot)} />
+                <button type="button" onClick={() => setEditing(b)} className="font-medium hover:text-accent text-left">{b.title}</button>
+                <span className="text-[12px] text-mute">{b.location}</span>
+                {b.conflicts.length > 0 && <span className="text-[12px] text-error">bentrok dengan {b.conflicts.join(", ")}</span>}
+                {b.invoice_number && <Link href={`/admin/invoices/${b.invoice_id}`} className="text-[12px] text-accent hover:underline">{b.invoice_number}</Link>}
+                <span className="grow" />
+                <span className={clsx("rounded px-1.5 py-0.5 text-[11px] font-medium", STATUS[b.status].chip)}>{STATUS[b.status].label}</span>
+                <span className="text-[12px] tabular-nums text-mute whitespace-nowrap">{long(b.start_date)}{b.end_date !== b.start_date && ` → ${long(b.end_date).slice(0, 6)}`}</span>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
 
       {editing && <BookingSheet initial={editing} onClose={() => setEditing(null)} onSaved={() => { setEditing(null); load(); }} />}
@@ -195,16 +197,16 @@ function BookingSheet({ initial, onClose, onSaved }: { initial: Booking | { star
   async function remove() {
     if (!existing) return;
     if (!(await confirm({ title: `Hapus “${existing.title}” dari kalender?`, body: "Kalau klien batal, lebih baik tandai Batal supaya catatannya tetap ada. Hapus hanya untuk entri yang salah.", action: "Hapus", danger: true }))) return;
-    try { await api.del(`/api/admin/bookings/${existing.id}`); toast("Dihapus"); onSaved(); } catch (err) { toast(err instanceof Error ? err.message : "Failed", true); }
+    try { await api.del(`/api/admin/bookings/${existing.id}`); toast("Dihapus"); onSaved(); } catch (err) { toast(err instanceof Error ? err.message : "Gagal", true); }
   }
   const close = async () => { if (!dirty || (await confirm({ title: "Buang perubahan?", action: "Buang", danger: true, cancel: "Lanjut mengubah" }))) onClose(); };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-ink/30 admin-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#18181b]/30 admin-fade" onMouseDown={(e) => { if (e.target === e.currentTarget) close(); }}>
       <aside role="dialog" aria-modal="true" aria-label={existing ? "Ubah booking" : "Booking baru"} className="admin-pop w-full max-w-[460px] h-full overflow-y-auto bg-white border-l border-line p-6 flex flex-col gap-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <span className="t-mono text-mute">{existing ? "Booking" : "Booking baru"}</span>
+            <span className="text-[12px] font-medium text-faint">{existing ? "Booking" : "Booking baru"}</span>
             <span className="font-serif text-[26px] leading-tight">{v.title || long(v.start_date)}</span>
           </div>
           <button type="button" onClick={close} aria-label="Tutup" className="text-mute hover:text-ink text-[18px]">✕</button>

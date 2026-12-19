@@ -15,6 +15,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 - Admin › Aktivitas dikelompokkan per hari dengan tab (Galeri, Invoice, Proof album, Pesan) dan ikon berwarna; halaman Login baru; kotak isian tidak lagi memakai dua garis fokus.
 - Admin › Detail invoice: status di samping nomor, kartu Pembayaran dengan bilah progres dan tombol Terima pembayaran, kartu Status (dikirim, link klien, kode verifikasi, sesi galeri) dan Riwayat di kanan; isi dokumen + pratinjau di bawah.
 - Admin › Pesan masuk: tab status berbahasa Indonesia (Baru, Dibalas, Jadi booking, Selesai), daftar dengan titik belum dibalas dan cuplikan pesan, panel baca baru; pesan WhatsApp balasan mengikuti bahasa formulir pengirim (ID/EN).
+- Admin › Kalender: judul bulan berbahasa Indonesia dengan tombol ‹ Hari ini ›, kisi bulan dalam kartu, label booking berwarna per status (sementara, dipesan, diblokir, selesai, batal), hari ini ditandai, daftar Akan datang dalam kartu.
 
 ## 2026-12-08 · NantaPakeAI
 - Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
