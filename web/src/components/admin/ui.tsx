@@ -100,6 +100,13 @@ export function Stat({ n, label, active, onClick }: { n: number | string; label:
   );
 }
 
+/** Initials in a soft circle; colour picked from the name so it stays the same everywhere. */
+export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+  const ini = name.replace(/[^\p{L}\s&]/gu, "").split(/\s+|&/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+  const bg = ["#e0e7ff", "#fce7f3", "#dcfce7", "#fef3c7", "#e0f2fe", "#f4f4f5"][[...name].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 6];
+  return <span aria-hidden className="shrink-0 inline-flex items-center justify-center rounded-full font-semibold text-[#3f3f46]" style={{ width: size, height: size, background: bg, fontSize: Math.round(size * 0.36) }}>{ini}</span>;
+}
+
 /** A number card (Figma: "StatCard"): label, big value, quiet hint. Not clickable; for filters use Tabs. */
 export function Metric({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: "bad" }) {
   return (

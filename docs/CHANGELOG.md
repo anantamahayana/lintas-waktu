@@ -11,6 +11,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 - Admin › Sesi galeri: tab saring dengan jumlah (Semua, Baru, Memilih, Belum dibuka, Selesai, Mau berakhir), tabel dalam kartu dengan bilah progres foto dipilih, kolom Terakhir dibuka/Berakhir, label "Choosing/Completed" tidak lagi berbahasa Inggris.
 - Admin › Detail sesi: foto pilihan di kiri dengan tab Pilihan/Catatan klien, kolom kanan berisi Detail sesi (Ubah di tempat), Aktivitas klien, **Alat** (sinkronkan Drive, lihat pilihan besar, XMP ke folder RAW, XMP .zip, CSV, salin nama file) dan Lainnya (buka lagi, kunci ulang, hapus pilihan, hapus sesi). Teks yang masih berbahasa Inggris diterjemahkan.
 - Admin › Invoice: kartu angka bulan ini (ditagih, diterima, belum dibayar, lewat jatuh tempo; rupiah saja), tab saring termasuk Batal dan Penawaran, tabel dalam kartu dengan kolom Terbit/Jatuh tempo.
+- Admin › Klien: daftar dengan inisial, tab Belum lunas, label sisa tagihan; detail klien dengan kartu profil, angka (sudah dibayar, sisa, galeri & proof, acara berikutnya), riwayat berlabel status Indonesia, kartu Kontak dan Pembayaran.
 
 ## 2026-12-08 · NantaPakeAI
 - Aplikasi album 0.5.1: Ekspor PDF (cetak maupun proof) bisa **per halaman** selain per spread. Pilihan "Susunan PDF" di Ekspor; di PDF cetak tiap halaman memakai bleed di keempat sisi (di lipatan diambil dari halaman sebelahnya).
