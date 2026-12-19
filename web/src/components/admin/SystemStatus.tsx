@@ -11,19 +11,24 @@ type Sys = {
 const ago = (d: number | null) => (d === null ? "belum pernah" : d < 1 / 24 ? "baru saja" : d < 1 ? `${Math.round(d * 24)} jam lalu` : `${Math.round(d)} hari lalu`);
 const gb = (mb: number) => `${(mb / 1000).toFixed(mb < 10000 ? 1 : 0)} GB`;
 
-/** One quiet line on the dashboard; turns red only when backups are stale or the disk is filling up. */
+/** Server card on the Beranda; turns red only when backups are stale or the disk is filling up. */
 export function SystemStatus() {
   const [s, setS] = useState<Sys | null>(null);
   useEffect(() => { api.get<Sys>("/api/admin/system").then(setS).catch(() => setS(null)); }, []);
   if (!s) return null;
   const bad = s.warnings.length > 0;
   return (
-    <div className={`mb-6 px-4 py-3 rounded-xl border bg-white t-small flex flex-wrap items-center gap-x-5 gap-y-1 ${bad ? "border-[#fecdca] bg-[#fef3f2] text-error" : "border-line text-mute"}`} role={bad ? "alert" : "status"}>
-      <span className="flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${bad ? "bg-error" : "bg-[#17b26a]"}`} />{bad ? "Server perlu dicek" : "Server normal"}</span>
-      <span>Backup di server {ago(s.backup_age_days)}</span>
-      <span>Backup di luar server {ago(s.offsite_age_days)}</span>
-      {s.disk_free_mb !== null && s.disk_total_mb !== null && <span>Disk sisa {gb(s.disk_free_mb)} dari {gb(s.disk_total_mb)}</span>}
-      {bad && <span className="basis-full">{s.warnings.join(" · ")} — lihat docs/DEPLOYMENT.md → Backup API (VPS).</span>}
-    </div>
+    <section className={`rounded-xl border bg-white overflow-hidden ${bad ? "border-[#fecdca]" : "border-line"}`} role={bad ? "alert" : "status"}>
+      <div className={`flex items-center gap-2 px-5 py-3.5 border-b ${bad ? "border-[#fecdca] bg-[#fef3f2] text-error" : "border-line"}`}>
+        <span className={`h-2 w-2 rounded-full ${bad ? "bg-error" : "bg-[#17b26a]"}`} />
+        <h2 className="text-[14px] font-semibold">{bad ? "Server perlu dicek" : "Server normal"}</h2>
+      </div>
+      <dl className="text-[12px]">
+        {[["Backup di server", ago(s.backup_age_days)], ["Backup di luar server", ago(s.offsite_age_days)], ...(s.disk_free_mb !== null && s.disk_total_mb !== null ? [["Disk sisa", `${gb(s.disk_free_mb)} dari ${gb(s.disk_total_mb)}`]] : [])].map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-4 px-5 py-2.5 border-b border-line last:border-0"><dt className="text-mute">{k}</dt><dd className="font-medium">{v}</dd></div>
+        ))}
+      </dl>
+      {bad && <p className="px-5 py-3 border-t border-[#fecdca] text-[12px] text-error">{s.warnings.join(" · ")} — lihat docs/DEPLOYMENT.md → Backup API (VPS).</p>}
+    </section>
   );
 }

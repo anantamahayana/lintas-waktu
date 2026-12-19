@@ -112,7 +112,7 @@ export function Metric({ label, value, hint, tone }: { label: string; value: Rea
   return (
     <div className="rounded-xl border border-line bg-white p-4 flex flex-col gap-1 min-w-0">
       <span className="text-[12px] font-medium text-mute">{label}</span>
-      <span className={clsx("text-[22px] leading-tight font-semibold tracking-[-0.02em] tabular-nums truncate", tone === "bad" && "text-error")}>{value}</span>
+      <span className={clsx("text-[17px] sm:text-[22px] leading-tight font-semibold tracking-[-0.02em] tabular-nums truncate", tone === "bad" && "text-error")}>{value}</span>
       {hint && <span className="text-[12px] text-faint truncate">{hint}</span>}
     </div>
   );

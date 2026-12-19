@@ -11,7 +11,7 @@ Satu website dengan tiga sisi:
 | Sisi | Alamat | Untuk |
 |---|---|---|
 | Situs publik | https://www.lintaswaktuvisual.com (EN di `/`, ID di `/id`) | Calon klien: portofolio, layanan, paket, kontak |
-| Admin | `/admin` | Pemilik: sesi pemilihan foto, kalender, invoice, proyek, semua teks & foto situs |
+| Admin | `/admin` | Pemilik: Beranda (perlu tindakan), sesi pemilihan foto (`/admin/sessions`), klien, kalender, invoice, pesan, proyek, semua teks & foto situs |
 | Galeri klien | `/g/<slug>` (ber-PIN) | Klien memilih foto dari Google Drive, lalu mengirim pilihannya |
 | Invoice klien | `/i/<token>`, kuitansi `/r/<token>`, verifikasi `/verify/<nomor>` | Klien melihat/cetak invoice dan kuitansi pembayaran; siapa pun bisa cek keaslian |
 | Proof album klien | `/p/<slug>` (ber-PIN) | Klien melihat album sebelum cetak, memberi catatan bertitik, lalu menyetujui |

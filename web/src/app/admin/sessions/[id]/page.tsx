@@ -130,7 +130,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
   return (
     <>
       <PageHeader
-        eyebrow={<Link href="/admin" className="hover:text-ink">← Sesi galeri</Link>}
+        eyebrow={<Link href="/admin/sessions" className="hover:text-ink">← Sesi galeri</Link>}
         title={s.client_name}
         badge={status}
         sub={<>{s.gallery_url.replace(/^https?:\/\//, "")} · dibuat {fmtDate(s.created_at)}{s.last_seen_at ? <> · klien terakhir aktif {fmtDate(s.last_seen_at, true)}</> : null}</>}
@@ -238,7 +238,7 @@ export default function SessionPage({ params }: { params: Promise<{ id: string }
               </div>
               <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium">
                 <button type="button" className="text-error hover:underline" onClick={() => act("Pilihan dihapus", () => api.post(`/api/admin/sessions/${id}/reset`), { title: "Hapus semua pilihan?", body: <>Semua pilihan, catatan, dan tanda dari {s.client_name} dihapus{nPicks ? <> ({nPicks} foto sejauh ini)</> : null}. Klien mulai dari nol. Tidak bisa dibatalkan.</>, action: "Hapus semuanya", danger: true })}>Hapus semua pilihan</button>
-                <button type="button" className="text-error hover:underline" onClick={() => act(`Sesi ${s.client_name} dihapus`, async () => { await api.del(`/api/admin/sessions/${id}`); router.push("/admin"); }, { title: `Hapus sesi ${s.client_name}?`, body: "Link galeri langsung tidak berfungsi dan pilihan, catatan, serta ekspor hilang permanen. Foto di Google Drive tidak disentuh.", action: "Hapus sesi", danger: true })}>Hapus sesi</button>
+                <button type="button" className="text-error hover:underline" onClick={() => act(`Sesi ${s.client_name} dihapus`, async () => { await api.del(`/api/admin/sessions/${id}`); router.push("/admin/sessions"); }, { title: `Hapus sesi ${s.client_name}?`, body: "Link galeri langsung tidak berfungsi dan pilihan, catatan, serta ekspor hilang permanen. Foto di Google Drive tidak disentuh.", action: "Hapus sesi", danger: true })}>Hapus sesi</button>
               </div>
             </div>
           </section>

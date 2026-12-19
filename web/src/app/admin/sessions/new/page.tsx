@@ -92,7 +92,7 @@ export default function NewSessionPage() {
 
   return (
     <>
-      <PageHeader eyebrow={<Link href="/admin" className="hover:text-ink">← Sesi galeri</Link>} title="Sesi galeri baru" sub="Klien membuka galeri lewat link + PIN dan memilih foto favoritnya" />
+      <PageHeader eyebrow={<Link href="/admin/sessions" className="hover:text-ink">← Sesi galeri</Link>} title="Sesi galeri baru" sub="Klien membuka galeri lewat link + PIN dan memilih foto favoritnya" />
       <form onSubmit={onSubmit} noValidate className="grid lg:grid-cols-[minmax(0,560px)_1fr] gap-8 items-start">
         <div className="flex flex-col gap-6">
           <div className="grid sm:grid-cols-[1fr_220px] gap-5">
@@ -123,7 +123,7 @@ export default function NewSessionPage() {
           <Field label="Catatan pribadi" hint="opsional"><Textarea value={v.notes} onChange={set("notes")} placeholder="Pernikahan · Uluwatu · album selesai Desember" /></Field>
           <div className="flex gap-2 pt-2">
             <Btn kind="ink" type="submit" disabled={busy}>{busy ? "Membuat…" : "Buat sesi"}</Btn>
-            <Btn type="button" onClick={() => router.push("/admin")}>Batal</Btn>
+            <Btn type="button" onClick={() => router.push("/admin/sessions")}>Batal</Btn>
           </div>
         </div>
         <div className="flex flex-col gap-4">

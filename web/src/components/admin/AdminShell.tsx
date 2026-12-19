@@ -9,6 +9,7 @@ import { confirm, confirmLeave, hasUnsavedChanges } from "@/components/admin/ui"
 
 /* Lucide-style 24px outline icons, inlined (no icon library). */
 const ICONS: Record<string, string> = {
+  home: "M4 3h6v8H4zM14 3h6v5h-6zM14 12h6v9h-6zM4 15h6v6H4z",
   activity: "M22 12h-4l-3 9L9 3l-3 9H2",
   images: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm12 8-3.1-3.1a2 2 0 0 0-2.8 0L6 21",
   users: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm13 18v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
@@ -34,8 +35,8 @@ export function Icon({ name, className }: { name: string; className?: string }) 
 
 type Item = { href: string; label: string; icon: string; match?: (p: string) => boolean };
 const groups: { label: string; items: Item[] }[] = [
-  { label: "", items: [{ href: "/admin/activity", label: "Aktivitas", icon: "activity" }] },
-  { label: "Galeri klien", items: [{ href: "/admin", label: "Sesi galeri", icon: "images", match: (p) => p === "/admin" || p.startsWith("/admin/sessions") }] },
+  { label: "", items: [{ href: "/admin", label: "Beranda", icon: "home", match: (p) => p === "/admin" }, { href: "/admin/activity", label: "Aktivitas", icon: "activity" }] },
+  { label: "Galeri klien", items: [{ href: "/admin/sessions", label: "Sesi galeri", icon: "images" }] },
   { label: "Bisnis", items: [{ href: "/admin/clients", label: "Klien", icon: "users" }, { href: "/admin/calendar", label: "Kalender", icon: "calendar" }, { href: "/admin/invoices", label: "Invoice", icon: "file" }, { href: "/admin/inquiries", label: "Pesan masuk", icon: "inbox" }] },
   { label: "Website", items: [{ href: "/admin/projects", label: "Proyek", icon: "folder" }, { href: "/admin/content", label: "Teks situs", icon: "type" }, { href: "/admin/site-images", label: "Foto situs", icon: "image" }] },
 ];
