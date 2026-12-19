@@ -6,12 +6,12 @@ import clsx from "clsx";
 /* Small admin UI kit. The admin has its own neutral look (tokens re-pointed under .admin-ui in globals.css),
    separate from the public brand; see the Figma file "PENGEMBANGAN LANJUTAN LTS WKT". */
 
-export function PageHeader({ eyebrow, title, actions, sub }: { eyebrow?: ReactNode; title: string; actions?: ReactNode; sub?: ReactNode }) {
+export function PageHeader({ eyebrow, title, actions, sub, badge }: { eyebrow?: ReactNode; title: string; actions?: ReactNode; sub?: ReactNode; badge?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
       <div className="flex flex-col gap-1">
         {eyebrow && <span className="text-[12px] font-medium text-faint">{eyebrow}</span>}
-        <h1 className="text-[22px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1>
+        <div className="flex flex-wrap items-center gap-2.5"><h1 className="text-[22px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1>{badge}</div>
         {sub && <p className="text-[13px] text-mute">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
