@@ -7,6 +7,7 @@ dan **langkah manual** kalau ada. Detail teknis lengkap ada di pesan commit (`gi
 ---
 
 ## 2026-12-19 · NantaPakeAI
+- Admin › Foto situs: setiap tempat kosong kini menampilkan **foto template** yang sedang tampil di situs (label Template/Fotomu), klik foto untuk menggantinya; tombol **Kembali ke template** per tempat dan **Kembalikan semua ke template**; nama tempat dan halaman berbahasa Indonesia.
 - Admin, tahap 1 tampilan baru: sidebar dengan ikon dan kelompok menu, topbar dengan lokasi halaman, menu laci di HP; tombol, kartu, label status, kotak isian, dialog, dan toast bergaya netral (Inter, aksen biru-ungu). Halaman lama langsung ikut; tata letak per halaman menyusul. Pratinjau invoice tetap bergaya brand.
 - Admin › Sesi galeri: tab saring dengan jumlah (Semua, Baru, Memilih, Belum dibuka, Selesai, Mau berakhir), tabel dalam kartu dengan bilah progres foto dipilih, kolom Terakhir dibuka/Berakhir, label "Choosing/Completed" tidak lagi berbahasa Inggris.
 - Admin › Detail sesi: foto pilihan di kiri dengan tab Pilihan/Catatan klien, kolom kanan berisi Detail sesi (Ubah di tempat), Aktivitas klien, **Alat** (sinkronkan Drive, lihat pilihan besar, XMP ke folder RAW, XMP .zip, CSV, salin nama file) dan Lainnya (buka lagi, kunci ulang, hapus pilihan, hapus sesi). Teks yang masih berbahasa Inggris diterjemahkan.
