@@ -28,10 +28,14 @@ jobs:
           GJ=$(printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" | tr -d '\n\r')
           printf 'SECRET_KEY=%s\nADMIN_PASSWORD=%s\nREVALIDATE_SECRET=%s\nGOOGLE_SERVICE_ACCOUNT_JSON=%s\nFRONTEND_URL=https://www.lintaswaktuvisual.com\nAPP_ENV=production\n' \
             "$SECRET_KEY" "$ADMIN_PASSWORD" "$REVALIDATE_SECRET" "$GJ" > api.env
-          O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR"
-          sshpass -e scp $O api.env lw@$HOST:/tmp/api.env
+          # IDCloudHost blocks inbound 22; SSH also listens on 2222 (deploy/vps/ssh-2222.sh). Use whichever answers.
+          PORT=22
+          for p in 2222 22; do if timeout 10 bash -c "</dev/tcp/$HOST/$p" 2>/dev/null; then PORT=$p; break; fi; done
+          echo "SSH port: $PORT"
+          O="-o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR -o ConnectTimeout=30"
+          sshpass -e scp -P "$PORT" $O api.env lw@$HOST:/tmp/api.env
           rm api.env
-          printf '%s\n' "$SSHPASS" | sshpass -e ssh $O lw@$HOST 'read -r P; printf "%s\n" "$P" | sudo -S -p "" bash -c "
+          printf '%s\n' "$SSHPASS" | sshpass -e ssh -p "$PORT" $O lw@$HOST 'read -r P; printf "%s\n" "$P" | sudo -S -p "" bash -c "
             mkdir -p /srv/lintas-waktu && install -m 600 /tmp/api.env /srv/lintas-waktu/api.env && rm -f /tmp/api.env
             curl -fsSL https://raw.githubusercontent.com/anantamahayana/lintas-waktu/main/deploy/vps/setup.sh | bash
           "'
